@@ -1,0 +1,41 @@
+partdown 2
+part "Post" {
+  material "PLA"
+  color "#6d7075"
+  made by print(walls: 3, infill: 25)
+  or made by print, material "PETG"
+
+  param spot: count = 1 in 1..6 "Which car it carries, 1 to 6"
+  param thick: length = 5 in 4..5 "Post thickness"
+
+  // Higher cars tilt more, so all six show their tops at eye level
+  let tilt = [25 deg, 25 deg, 28 deg, 31 deg, 31 deg, 34 deg][spot - 1]
+  // How far each car sits in front of its socket, and above the socket's floor
+  let ahead = [6, 6, 19, 26, 26, 14][spot - 1]
+  let rise = [41.5, 41.5, 45, 59, 59, 27][spot - 1]
+  // A point along the car and square to it, from where its tires stand
+  let on_car = formula(u, n, is: [u * cos(tilt) - n * sin(tilt) - ahead, u * sin(tilt) + n * cos(tilt) + rise])
+
+  // One flat blade: a foot for the socket, a fin that leans forward, and a tongue for the holder
+  sketch side_view on xz {
+    outline = polygon([[-4, 0], [4, 0], [4, 14], on_car(13, -6), on_car(9, -6), on_car(9, -1.8), on_car(-9, -1.8), on_car(-9, -6), on_car(-13, -6), [-4, 14]])
+  }
+  blade = extrude(side_view, thick, both: true)
+  // Bevel, also so that a spread first layer doesn't jam in the joints
+  bevel = chamfer(edges(blade.front + blade.back, blade.sides), 0.5)
+
+  // Thin ribs crush in the sockets and take up the play
+  sketch rib_view on xz(-thick / 2) {
+    foot_ribs = slot(from: [-2.7, 1.6], to: [-2.7, 10], width: 0.8) + slot(from: [2.7, 1.6], to: [2.7, 10], width: 0.8)
+    tongue_ribs = slot(from: on_car(-6, -5.6), to: on_car(-6, -2.8), width: 0.8) + slot(from: on_car(6, -5.6), to: on_car(6, -2.8), width: 0.8)
+  }
+  ribs = extrude(rib_view, 0.4, down: true)
+
+  // Dots on the foot match the dots on the beam
+  let dice = [[[0, 6]], [[-1.1, 6], [1.1, 6]], [[-1.1, 6], [1.1, 6], [0, 8.6]], [[-1.1, 6], [1.1, 6], [-1.1, 8.6], [1.1, 8.6]], [[-1.1, 3.4], [1.1, 3.4], [-1.1, 6], [1.1, 6], [0, 8.6]], [[-1.1, 3.4], [1.1, 3.4], [-1.1, 6], [1.1, 6], [-1.1, 8.6], [1.1, 8.6]]]
+  marks = hole(blade.back, at: dice[spot - 1], d: 1.4, depth: 0.6)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [on_car(0, -6)[0], 0, on_car(0, -6)[1]], z: [-sin(tilt), 0, cos(tilt)], x: [cos(tilt), 0, sin(tilt)])
+  frame print_bed = place(blade.front, at: [0, 0])
+}
