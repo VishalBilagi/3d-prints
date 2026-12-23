@@ -1,0 +1,32 @@
+partdown 2
+part "Panda PAU0F adapter" {
+  use pi_case = part("pi_case.part")
+  material "ABS"
+  color "#1d1f22"
+  bought
+  mass 18.6 g
+  // rough: 82.21 x 36.33 x 10.67 mm overall is from the box. The rest is read off a slightly blurry photo
+  param port: count = 3 in 1..4 "USB port: 1 lower blue, 2 lower black, 3 upper blue, 4 upper black"
+  param lean: angle = 0 in -90..90 "Antenna lean, away from the Pi"
+  let yc = [pi_case.usb_y[0], pi_case.usb_y[1], pi_case.usb_y[0], pi_case.usb_y[1]][port - 1]
+  let zc = [pi_case.usb_z[0], pi_case.usb_z[0], pi_case.usb_z[1], pi_case.usb_z[1]][port - 1]
+  let x0 = pi_case.xr + 0.5
+  let wide = 26.4
+  let hinge = [x0 + 60, zc]
+  sketch plan on xy(zc - 5.3) { outline = rect(69, wide, center: [x0 + 34.5, yc], corner: 1) }
+  stick = extrude(plan, 10.6)
+  soft = chamfer(edges(stick.top + stick.bottom, stick.sides), 0.6)
+  sketch step_plan on xy(zc + 5.3) { low = rect(80, 40, center: [x0 + 20 + 40, yc]) }
+  step = cut(step_plan, depth: 0.7)
+  sketch plug_view on yz(x0 + 1) { plug = rect(12, 4.5, center: [yc, zc]) }
+  plug = extrude(plug_view, 13.2, down: true)
+  sketch label_plan on xy(zc + 4.5) { label = rect(13, 11, center: [x0 + 58, yc], corner: 1.5) }
+  label = extrude(label_plan, 0.3)
+  let paddle = formula(is: move(turn(rect(10.4, 58, center: [0, 24], corner: 2), -lean), by: hinge))
+  sketch front_view on xz(-yc + wide / 2 - 0.2) { front_paddle = paddle() }
+  front_antenna = extrude(front_view, 5.1)
+  sketch back_view on xz(-yc - wide / 2 + 0.2) { back_paddle = paddle() }
+  back_antenna = extrude(back_view, 5.1, down: true)
+  color label.top "#e08a3c"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,48 @@
+partdown 2
+part "Pi tray" {
+  use tower = part("base.part")
+  use middle = part("middle.part")
+  use body = part("body.part")
+  material "PETG"
+  color "#b3261e"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  param thick: length = 6 in 5..9 "Tray thickness"
+  param box_gap: length = 0.5 in 0.3..1.5 "Gap around the router box"
+  // why: off center, so the box and its antennas together are as wide as the tower
+  param box_x: length = 8.5 in 0..9 "Router box, off center by"
+
+  let z0 = middle.rim
+  let top_z = z0 + thick
+
+  sketch tray_plan on xy(z0) { outline = rect(2 * tower.out_x, tower.deep, corner: tower.corner) }
+  plate = extrude(tray_plan, thick)
+  top_edge = chamfer(edges(plate.top, plate.sides), 1.4)
+  foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.5)
+
+  // Low corner stops around the router box, below its openings
+  let half_long = body.long / 2 + box_gap
+  let half_deep = body.out_y + box_gap
+  let stop_thick = 2.6
+  sketch stop_plan on xy(top_z - 1) {
+    ring_shape = rect(2 * (half_long + stop_thick), 2 * (half_deep + stop_thick), center: [box_x, 0], corner: body.corner + stop_thick) - rect(2 * half_long, 2 * half_deep, center: [box_x, 0], corner: body.corner)
+    corners = repeat(rect(40, 32), at: [[box_x - half_long - stop_thick, -half_deep - stop_thick], [box_x + half_long + stop_thick, -half_deep - stop_thick], [box_x - half_long - stop_thick, half_deep + stop_thick], [box_x + half_long + stop_thick, half_deep + stop_thick]])
+    stops = ring_shape & corners
+  }
+  stops = extrude(stop_plan, 6)
+  stop_tips = chamfer(edges(stops.top, stops.sides), 0.6)
+
+  // Pockets for the tongues below
+  sketch pocket_plan on plate.bottom { pockets = repeat(rect(tower.tongue_wide + 0.6, tower.tongue_long + 0.8, corner: 1), at: tower.tongue_at) }
+  pockets = cut(pocket_plan, depth: tower.tongue_tall + 0.6)
+
+  // Air for the vents under the router box
+  sketch vent_plan on xy(top_z) { slots = repeat(slot(from: [-21, 0], to: [21, 0], width: tower.slim), at: grid(center: [0, 0], count: [2, 7], step: [52, tower.step])) }
+  vents = cut(vent_plan, depth: thick)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // why: the box stands with its power side to the back, so its wires leave behind and to the left
+  frame router_seat = place(origin: [box_x + body.x_mid, 0, top_z], z: [0, 0, 1], x: [-1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

@@ -1,0 +1,60 @@
+partdown 2
+part "Minisforum UM760 Slim" {
+  use bay = part("middle.part")
+  material "ABS"
+  color "#55575a"
+  bought
+  mass 670 g
+  // rough: 130 x 126.5 x 50.3 mm is from the maker. Feet, vents and ports are measured off the maker's straight-on pictures
+  let z0 = bay.floor_top + bay.pc_feet
+  let w = bay.pc_wide
+  let d = bay.pc_deep
+  let h = bay.pc_tall
+  sketch plan on xy(z0) { outline = rect(w, d, corner: 6.5) }
+  case = extrude(plan, h)
+  soft_top = fillet(edges(case.top, case.sides), 1)
+  soft_foot = chamfer(edges(case.bottom, case.sides), 0.8)
+  sketch seam_plan on xy(z0 + h - 3) { seam = rect(w + 2, d + 2, corner: 7) - rect(w - 0.8, d - 0.8, corner: 6.1) }
+  seam = cut(seam_plan, depth: 0.5)
+  sketch foot_plan on xy(z0 + 0.5) { feet = repeat(rect(12.6, 12.6, corner: 4), at: grid(center: [0, 0], count: [2, 2], step: [w - 23.4, d - 23.4])) }
+  feet = extrude(foot_plan, bay.pc_feet + 0.5, down: true)
+
+  // Front
+  sketch front_view on case.front { panel = rect(102, 16, center: [0, z0 + 19.7], corner: 1) }
+  panel = cut(front_view, depth: 0.8)
+  sketch button_view on xz(d / 2 - 0.8) { button = rect(10.6, 10.6, center: [-31, z0 + 19.2], corner: 1.2) }
+  button = extrude(button_view, 0.5)
+  sketch symbol_view on xz(d / 2 - 0.3) { symbol = circle(d: 6.4, center: [-31, z0 + 19.2]) - circle(d: 4.6, center: [-31, z0 + 19.2]) }
+  symbol = extrude(symbol_view, 0.2)
+  sketch usb_view on xz(d / 2) { ports = repeat(rect(13, 5.8), at: [[-15.6, z0 + 19.9], [2.4, z0 + 19.9]]) }
+  front_usb = cut(usb_view, depth: 9)
+  sketch audio_view on xz(d / 2) { audio = circle(d: 4, center: [32.3, z0 + 19.2]) }
+  audio = cut(audio_view, depth: 12)
+
+  // Back, as seen from behind
+  sketch exhaust_view on case.back { fins = repeat(rect(1.5, 12.6), at: row(from: [-50.5, z0 + 37.3], to: [50.5, z0 + 37.3], count: 41)) }
+  exhaust = cut(exhaust_view, depth: 6)
+  sketch back_view on case.back {
+    lan = rect(13.2, 10.7, center: [-23, z0 + 15.2])
+    hdmi = rect(15.2, 5.4, center: [2.6, z0 + 19], corner: 1)
+    usb_c = rect(9.3, 3.2, center: [24.8, z0 + 19.2], corner: 1.5)
+    display = rect(16, 5, center: [24.9, z0 + 7.3], corner: 0.8)
+    usb = rect(12.6, 14.4, center: [44.6, z0 + 14.2])
+    power = circle(d: 8, center: [-46.6, z0 + 16])
+  }
+  back_ports = cut(back_view, depth: 9)
+
+  // Side vents
+  sketch right_view on case.right { mesh = repeat(ngon(6, across: 3.6), at: spread(rect(88, 33, center: [0, z0 + 23.5]), step: 4.6, stagger: true, margin: 2)) }
+  right_mesh = cut(right_view, depth: 2.5)
+  sketch left_view on case.left { mesh = repeat(ngon(6, across: 3.6), at: spread(rect(88, 33, center: [0, z0 + 23.5]), step: 4.6, stagger: true, margin: 2)) }
+  left_mesh = cut(left_view, depth: 2.5)
+
+  // The fan breathes in underneath
+  sketch under_view on case.bottom { slots = repeat(slot(from: [0, -34.5], to: [0, 34.5], width: 2.6), at: row(from: [-46, 0], to: [46, 0], count: 24)) }
+  intake = cut(under_view, depth: 3)
+
+  color symbol.end "#7fe3e0"
+  color front_usb.floor "#2f6fd6"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

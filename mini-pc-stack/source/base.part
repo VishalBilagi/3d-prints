@@ -1,0 +1,79 @@
+partdown 2
+part "Switch bay" {
+  material "PETG"
+  color "#9a9da1"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  param switch_wide: length = 158 in 150..170 "Switch, side to side"
+  param switch_deep: length = 101 in 90..110 "Switch, front to back"
+  param switch_tall: length = 25 in 20..35 "Switch, height"
+  // rough: some of these switches have stick-on feet, about 2 mm thick
+  param switch_feet: length = 2 in 0..5 "Room for feet under the switch"
+  param side_gap: length = 1 in 0.4..2 "Gap on each side of the switch"
+  param air: length = 13 in 10..30 "Air gap between switch and mini PC"
+  param wall: length = 5 in 4..7 "Wall thickness"
+  param floor_thick: length = 4 in 3..6 "Floor thickness"
+  param deep: length = 136 in 134..160 "Tower, front to back"
+
+  let in_x = switch_wide / 2 + side_gap
+  let out_x = in_x + wall
+  let out_y = deep / 2
+  let corner = 10
+  let rim = floor_thick + switch_feet + switch_tall + air
+
+  // Every tier has the same slots and the same tongues, so the lines run on and any tier can be turned around
+  let step = 9
+  let slim = 5
+  let first_slot = -5.5 * step
+  let tongue_long = 24
+  let tongue_wide = 2.4
+  let tongue_tall = 3.4
+  // why: a little inside the middle of the wall, so the pocket above keeps a solid outer skin
+  let tongue_x = out_x - wall / 2 - 0.4
+  let tongue_at = [[-tongue_x, -38], [tongue_x, -38], [-tongue_x, 38], [tongue_x, 38]]
+
+  // Floor
+  sketch floor_plan on xy { outline = rect(2 * out_x, deep, corner: corner) }
+  plate = extrude(floor_plan, floor_thick)
+
+  // Two side walls, open at the front and the back
+  sketch wall_plan on xy(floor_thick - 1) { walls = round(rect(2 * out_x, deep, corner: corner) - rect(2 * in_x, deep + 20), 2) }
+  sides = extrude(wall_plan, rim - floor_thick + 1)
+
+  // Low stops at the corners keep the switch from sliding, below its ports
+  let front_stop = -out_y + 1
+  let switch_front = front_stop + 2.4 + 0.5
+  let switch_back = switch_front + switch_deep
+  sketch stop_plan on xy(floor_thick - 1) {
+    inside = offset(rect(2 * out_x, deep, corner: corner), -1)
+    bars = repeat(rect(19.5, 2.4), at: [[-in_x + 7.25, front_stop + 1.2], [in_x - 7.25, front_stop + 1.2], [-in_x + 7.25, switch_back + 1.7], [in_x - 7.25, switch_back + 1.7]])
+    stops = bars & inside
+  }
+  stops = extrude(stop_plan, 5.5)
+
+  // Soft shadow line between tiers
+  rim_edge = chamfer(edges(sides.top, sides.sides), 0.5)
+  foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.5)
+
+  // Tongues that the next tier drops onto
+  sketch tongue_plan on xy(rim - 1) { tongues = repeat(rect(tongue_wide, tongue_long, corner: 0.8), at: tongue_at) }
+  tongues = extrude(tongue_plan, tongue_tall + 1)
+  tongue_tips = chamfer(edges(tongues.top, tongues.sides), 0.6)
+
+  // Slim side slots. The last one is wide enough for the power plug
+  let slot_low = floor_thick + 5.5
+  let slot_high = rim - 7
+  sketch side_view on yz(out_x + 1) {
+    slots = repeat(slot(from: [0, slot_low + slim / 2], to: [0, slot_high - slim / 2], width: slim), at: row(from: [first_slot, 0], to: [first_slot + 9 * step, 0], count: 10))
+    cable_slot = slot(from: [5 * step, slot_low + 7], to: [5 * step, slot_high - 7], width: 14)
+  }
+  side_slots = cut(side_view, depth: 2 * out_x + 2)
+
+  // Slots in the floor save filament
+  sketch floor_slots on xy(floor_thick) { slots = repeat(slot(from: [-21, 0], to: [21, 0], width: slim), at: grid(center: [0, 0], count: [2, 9], step: [52, step])) }
+  floor_vents = cut(floor_slots, depth: floor_thick)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

@@ -1,0 +1,68 @@
+partdown 2
+part "Mini PC bay" {
+  use tower = part("base.part")
+  material "PETG"
+  color "#9a9da1"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  param pc_wide: length = 130 in 110..145 "Mini PC, side to side"
+  param pc_deep: length = 126.5 in 100..130 "Mini PC, front to back"
+  param pc_tall: length = 50.3 in 35..80 "Mini PC, height without feet"
+  // rough: the feet are read off the maker's side view
+  param pc_feet: length = 4.9 in 0..10 "Mini PC, height of its feet"
+  param pc_gap: length = 0.75 in 0.4..2 "Gap around the mini PC"
+  param air: length = 10 in 6..30 "Air gap above the mini PC"
+
+  let z0 = tower.rim
+  let floor_top = z0 + tower.floor_thick
+  let rim = floor_top + pc_feet + pc_tall + air
+
+  // Floor
+  sketch floor_plan on xy(z0) { outline = rect(2 * tower.out_x, tower.deep, corner: tower.corner) }
+  plate = extrude(floor_plan, tower.floor_thick)
+
+  // Two side walls, open at the front and the back
+  sketch wall_plan on xy(floor_top - 1) { walls = round(rect(2 * tower.out_x, tower.deep, corner: tower.corner) - rect(2 * tower.in_x, tower.deep + 20), 2) }
+  sides = extrude(wall_plan, rim - floor_top + 1)
+
+  // Rounded inside corners make the frame stiffer
+  inside_corners = fillet(edges(plate.top, sides, concave), 5)
+
+  // Corner stops around the mini PC
+  // why: they end before its feet, so it lifts by 5 mm and slides out the front without unstacking
+  let stop_x = pc_wide / 2 + pc_gap
+  let stop_y = pc_deep / 2 + pc_gap
+  let stop_thick = 2.4
+  sketch stop_plan on xy(floor_top - 1) {
+    ring_shape = rect(2 * (stop_x + stop_thick), 2 * (stop_y + stop_thick), corner: 6) - rect(2 * stop_x, 2 * stop_y, corner: 3.6)
+    corners = repeat(rect(14, 32), at: [[-stop_x - stop_thick, -stop_y - stop_thick], [stop_x + stop_thick, -stop_y - stop_thick], [-stop_x - stop_thick, stop_y + stop_thick], [stop_x + stop_thick, stop_y + stop_thick]])
+    stops = ring_shape & corners
+  }
+  stops = extrude(stop_plan, pc_feet + 5.6)
+  stop_tips = chamfer(edges(stops.top, stops.sides), 0.6)
+
+  // Soft shadow line between tiers
+  rim_edge = chamfer(edges(sides.top, sides.sides), 0.5)
+  foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.5)
+
+  // Tongues for the tray, and pockets for the tongues below
+  sketch tongue_plan on xy(rim - 1) { tongues = repeat(rect(tower.tongue_wide, tower.tongue_long, corner: 0.8), at: tower.tongue_at) }
+  tongues = extrude(tongue_plan, tower.tongue_tall + 1)
+  tongue_tips = chamfer(edges(tongues.top, tongues.sides), 0.6)
+  sketch pocket_plan on plate.bottom { pockets = repeat(rect(tower.tongue_wide + 0.6, tower.tongue_long + 0.8, corner: 1), at: tower.tongue_at) }
+  pockets = cut(pocket_plan, depth: tower.tongue_tall + 0.6)
+
+  // Slim side slots, in line with the tier below
+  let slot_low = floor_top + 5.5
+  let slot_high = rim - 7
+  sketch side_view on yz(tower.out_x + 1) { slots = repeat(slot(from: [0, slot_low + tower.slim / 2], to: [0, slot_high - tower.slim / 2], width: tower.slim), at: row(from: [tower.first_slot, 0], to: [-tower.first_slot, 0], count: 12)) }
+  side_slots = cut(side_view, depth: 2 * tower.out_x + 2)
+
+  // The mini PC's fan breathes in through the floor
+  sketch floor_slots on xy(floor_top) { slots = repeat(slot(from: [-21, 0], to: [21, 0], width: tower.slim), at: grid(center: [0, 0], count: [2, 9], step: [52, tower.step])) }
+  floor_vents = cut(floor_slots, depth: tower.floor_thick)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

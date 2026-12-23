@@ -1,0 +1,42 @@
+partdown 2
+part "Pi 5 in 52Pi metal case" {
+  use body = part("body.part")
+  material "6061-T6"
+  color "#26282b"
+  bought
+  mass 190 g
+  // rough: a stand-in at the listed 95 x 65 x 35 mm. Fins, fan and how high the board sits are guesses
+  param board_up: length = 6.5 in 4..10 "Board's top face above the bottom of the case"
+  let z0 = body.sill
+  let zb = z0 + board_up
+  let xr = body.half_x
+  let top = z0 + body.case_tall
+  // Board corner, with the USB sockets level with the case's right side
+  let bx = xr - 3.9 - 85
+  let by = -28
+  // Port centers from the board's corner and top face
+  let usb_y = [by + 29.4, by + 47.1]
+  let usb_z = [zb + 4.4, zb + 12.3]
+  sketch plan on xy(z0) { outline = rect(body.case_long, body.case_deep, corner: 4) }
+  shell_block = extrude(plan, body.case_tall)
+  sketch fin_plan on xy(top) { fins = repeat(rect(2, body.case_deep + 2), at: row(from: [-xr + 8, 0], to: [xr - 8, 0], count: 16)) - circle(d: 46) }
+  fins = cut(fin_plan, depth: 5)
+  sketch fan_plan on xy(top) { ring_shape = circle(d: 38) - circle(d: 16) }
+  fan = cut(fan_plan, depth: 6)
+  sketch blue_view on yz(xr) { ports = repeat(rect(13.2, 5.8), at: [[usb_y[0], usb_z[0]], [usb_y[0], usb_z[1]]]) }
+  blue_usb = cut(blue_view, depth: 14)
+  sketch black_view on yz(xr) { ports = repeat(rect(13.2, 5.8), at: [[usb_y[1], usb_z[0]], [usb_y[1], usb_z[1]]]) }
+  black_usb = cut(black_view, depth: 14)
+  sketch lan_view on yz(xr) { ethernet = rect(12.2, 9, center: [by + 10.2, zb + 6.3]) }
+  ethernet = cut(lan_view, depth: 13)
+  sketch power_view on xz(body.half_y) {
+    usb_c = rect(9.4, 3.8, center: [bx + 11.2, zb + 1.2], corner: 1.5)
+    hdmi_a = rect(7, 3.6, center: [bx + 25.8, zb + 1.2], corner: 0.8)
+    hdmi_b = rect(7, 3.6, center: [bx + 39.2, zb + 1.2], corner: 0.8)
+  }
+  power_ports = cut(power_view, depth: 8)
+  sketch card_view on xy(z0 + 5) { card = rect(12, 16, center: [-xr, 0]) }
+  card_slot = cut(card_view, depth: 5)
+  color blue_usb.floor "#2f6fd6"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

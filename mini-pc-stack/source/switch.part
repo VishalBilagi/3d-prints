@@ -1,0 +1,36 @@
+partdown 2
+part "TP-Link TL-SG108 switch" {
+  use bay = part("base.part")
+  material "1018 steel"
+  color "#3d4a58"
+  bought
+  // rough: 158 x 101 x 25 mm is from the maker. The weight is a guess, and the ports are read off a photo
+  mass 400 g
+  let z0 = bay.floor_thick + bay.switch_feet
+  let y0 = bay.switch_front
+  let w = bay.switch_wide
+  let d = bay.switch_deep
+  let h = bay.switch_tall
+  sketch plan on xy(z0) { outline = rect(w, d, center: [0, y0 + d / 2], corner: 0.8) }
+  case = extrude(plan, h)
+  sketch foot_plan on xy(z0 + 0.5) { feet = repeat(circle(d: 10), at: grid(center: [0, y0 + d / 2], count: [2, 2], step: [w - 26, d - 26])) }
+  feet = extrude(foot_plan, bay.switch_feet + 0.5, down: true)
+  sketch panel_view on xz(-y0) { panel = rect(114, 14.6, center: [0, z0 + 13.6]) }
+  panel = cut(panel_view, depth: 0.5)
+  sketch port_view on xz(-y0) { ports = repeat(rect(11.8, 8.4) + rect(6.4, 2.6, center: [0, -4.8]), at: row(from: [-49.5, z0 + 14.4], to: [49.5, z0 + 14.4], count: 8)) }
+  ports = cut(port_view, depth: 12)
+  sketch led_view on xz(-y0) { led = circle(d: 2.4, center: [-w / 2 + 9, z0 + 9]) }
+  led = extrude(led_view, 0.3)
+  sketch name_view on xz(-y0) { name = text("TL-SG108", height: 2.6, font: bold, at: [w / 2 - 3, z0 + 20.6], align: right) }
+  name = extrude(name_view, 0.2)
+  sketch side_view on yz(w / 2 + 1) { holes = repeat(circle(d: 2.6), at: grid(center: [y0 + 34, z0 + 12.5], count: [10, 3], step: [6, 6])) }
+  side_holes = cut(side_view, depth: 4)
+  sketch left_view on yz(-w / 2 - 1) { holes = repeat(circle(d: 2.6), at: grid(center: [y0 + 34, z0 + 12.5], count: [10, 3], step: [6, 6])) }
+  left_holes = cut(left_view, depth: -4 + 8, both: true)
+  sketch jack_view on xz(-y0 - d) { jack = circle(d: 8, center: [-w / 2 + 20, z0 + 12.5]) }
+  jack = cut(jack_view, depth: 16, both: true)
+  color panel.floor "#c9ccce"
+  color led.end "#3fd46b"
+  color name.end "#e8eaec"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

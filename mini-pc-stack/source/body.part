@@ -1,0 +1,96 @@
+partdown 2
+part "Router body" {
+  material "PETG"
+  color "#9a9da1"
+  // why: printed from its own project, so here it only counts as something to carry
+  bought
+
+  // rough: case size is from a shop listing, not measured
+  param case_long: length = 95 in 80..110 "Pi case, left to right"
+  param case_deep: length = 65 in 55..80 "Pi case, front to back"
+  param case_tall: length = 35 in 25..60 "Pi case, height"
+  param case_gap: length = 1 in 0.4..2 "Gap around the Pi case"
+  param plug_bay: length = 42 in 36..60 "Room for plugs beside the Pi"
+  param air: length = 8 in 5..15 "Air space above the Pi case"
+  param wall: length = 3 in 2.4..4 "Wall and floor thickness"
+
+  let lift = 3
+  let sill = wall + lift
+  let rim = sill + case_tall + air
+  let half_x = case_long / 2
+  let half_y = case_deep / 2
+  // Inside and outside faces of the box
+  let in_y = half_y + case_gap + 3
+  let out_y = in_y + wall
+  let x_left = -half_x - case_gap - wall
+  let bay_x = half_x + case_gap + wall
+  let x_end = bay_x + plug_bay
+  let x_mid = (x_left + x_end) / 2
+  let long = x_end - x_left
+  let corner = 8
+
+  // One smooth box for the Pi and everything plugged into it
+  sketch body_plan on xy { outline = rect(long, 2 * out_y, center: [x_mid, 0], corner: corner) }
+  body = extrude(body_plan, rim)
+  foot_edge = chamfer(edges(body.bottom, body.sides), 1)
+  sketch inside_plan on xy(rim) { inside = rect(long - 2 * wall, 2 * in_y, center: [x_mid, 0], corner: corner - wall) }
+  hollow = cut(inside_plan, depth: rim - wall)
+
+  // why: every opening runs up to the rim, so it prints without supports and plugs drop in from above
+  // The adapter leaves through the right end, so its antennas swing outside the box
+  let end_front = -30
+  let end_back = in_y - 1.3
+  sketch end_view on yz(x_end + 1) { opening = rect(end_back - end_front, 100, center: [(end_back + end_front) / 2, sill + 50], corner: 6) }
+  end_opening = cut(end_view, depth: corner + 1)
+
+  // Memory card and power button
+  sketch card_view on yz(x_left + corner) { opening = rect(48, 100, center: [0, sill + 50], corner: 6) }
+  card_opening = cut(card_view, depth: 30)
+  sketch notch_plan on xy(sill + 1) { notch = slot(from: [x_left - 20, 0], to: [x_left + 16, 0], width: 32) }
+  card_notch = cut(notch_plan, depth: sill + 1)
+
+  // USB-C power and both HDMI sockets, then a window to reach the Ethernet plug
+  let power_from = -half_x + 4.5
+  let power_to = -half_x + 57.5
+  let reach_from = bay_x + 5
+  let reach_to = x_end - 11
+  sketch front_view on xz(out_y + 1) {
+    power = rect(power_to - power_from, 100, center: [(power_from + power_to) / 2, sill + 50], corner: 6)
+    reach = rect(reach_to - reach_from, 100, center: [(reach_from + reach_to) / 2, sill + 50], corner: 6)
+  }
+  front_openings = cut(front_view, depth: corner)
+
+  // Slim upright vents in the front panel and along the back
+  let vent_step = 6.6
+  let panel_x = (power_to + reach_from) / 2
+  let vent = formula(is: slot(from: [0, 13], to: [0, rim - 11], width: 2.6))
+  sketch front_vent_view on xz(out_y + 1) { vents = repeat(vent(), at: row(from: [panel_x - 2 * vent_step, 0], to: [panel_x + 2 * vent_step, 0], count: 5)) }
+  front_vents = cut(front_vent_view, depth: wall + 2)
+  sketch back_vent_view on xz(-in_y + 1) { vents = repeat(vent(), at: row(from: [-5.5 * vent_step, 0], to: [5.5 * vent_step, 0], count: 12)) }
+  back_vents = cut(back_vent_view, depth: wall + 2)
+
+  // Air comes in under the metal case too
+  sketch floor_view on xy(wall) { vents = repeat(slot(from: [0, -20], to: [0, 20], width: 4), at: row(from: [-half_x + 28, 0], to: [half_x - 12, 0], count: 7)) }
+  floor_vents = cut(floor_view, depth: wall)
+
+  // The metal case rests on four pads
+  sketch pad_plan on xy(wall - 0.5) { pads = repeat(circle(d: 9), at: grid(center: [0, 0], count: [2, 2], step: [case_long - 14, case_deep - 11])) }
+  pads = extrude(pad_plan, lift + 0.5)
+
+  // Thin ribs center it, so its hot sides stay clear of the plastic
+  let rib_y = in_y - 1
+  sketch rib_plan on xy(wall - 0.5) {
+    front_ribs = repeat(rect(2.4, 4, center: [0, -rib_y]), at: [[power_from - 1.2, 0], [power_to + 3.5, 0], [panel_x + 1.5 * vent_step, 0]])
+    back_ribs = repeat(rect(2.4, 4, center: [0, rib_y]), at: [[-half_x + 7, 0], [0, 0], [half_x - 7, 0]])
+  }
+  ribs = extrude(rib_plan, sill + case_tall - wall - 2)
+
+  // Stops the Pi sliding when a plug is pulled. Low in the middle, so the adapter fits over it in any USB port
+  sketch stop_plan on xy(wall - 0.5) { stop = rect(wall, 2 * in_y + 1, center: [bay_x - wall / 2, 0]) }
+  stop = extrude(stop_plan, 7)
+  sketch post_plan on xy(wall - 0.5) { post = rect(wall, in_y - 28.5, center: [bay_x - wall / 2, -(in_y + 28.5) / 2 - 0.25]) }
+  post = extrude(post_plan, sill + case_tall - wall)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}
