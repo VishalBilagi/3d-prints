@@ -31,8 +31,9 @@ Both lines are optional. The site takes the title, description and notes from th
 |---|---|---|
 | [Coaster](coaster/) | 95 mm across | Layer 16 (3.2 mm) |
 | [Name sign](name-sign/) | 130 x 45 mm | Layer 16 (3.2 mm) |
+| [Key and wallet organizer](key-organizer/) | 204 x 124 mm | No swap |
 
-Both swap at the same layer, so they can share a plate and need only one swap.
+The coaster and the name sign swap at the same layer, so they can share a plate and need only one swap.
 
 ## Swapping filament by hand
 
