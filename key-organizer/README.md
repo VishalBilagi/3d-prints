@@ -1,24 +1,23 @@
 ---
-tags: [desk, storage]
+tags: [entryway, storage]
 colors: [gray]
 ---
 
-# Key and wallet organizer
+# Key and wallet tray
 
-![Gray desk organizer with a tall wallet slot at the back and a wide key tray in front](key-organizer.png)
+![Low gray tray with a wide key tray at the back, and a wallet spot and an AirPods spot in front](key-organizer.png)
 
-204 x 124 mm and 60 mm tall, in one piece. It stands on a desk or a shelf by the door, with a place each for a wallet, keys and small things.
+183 x 149 mm and 34 mm tall, in one piece. It sits by the door to catch keys, a slim wallet and AirPods on the way in.
 
 ## What fits
 
-| Bay | Inside size | For |
+| Spot | Inside size | For |
 |---|---|---|
-| Back left | 132 x 30 mm, 58 mm deep | A folded wallet standing on its long edge, up to about 115 mm long and 25 mm thick |
-| Front left | 132 x 83 mm | A bunch of keys |
-| Front right | 61 x 83 mm | Coins or an earbud case |
-| Back right | 61 x 30 mm, 58 mm deep | Pens or a lip balm |
+| Back | 174 x 66 mm, up to 32 mm deep | Keys and other small things |
+| Front left | 112 x 72 mm, 10 mm deep | A slim metal card holder lying flat, with a thumb opening in front |
+| Front right | 60 x 72 mm, 14 mm deep | An AirPods case lying down |
 
-A long clutch wallet is too long for the slot.
+The wallet spot allows for a typical pop-up card holder of about 105 x 60 mm. The largest AirPods case it was checked against is the AirPods Pro 3, at 62.2 x 47.2 x 21.8 mm.
 
 ## Files
 
@@ -32,7 +31,7 @@ A long clutch wallet is too long for the slot.
 | Layer height | 0.2 mm, first layer 0.2 mm |
 | Walls and infill | 3 walls, 15% |
 | Supports | None |
-| Filament | About 195 g, one color, no swap |
+| Filament | About 140 g, one color, no swap |
 
 Print it flat on its base, as the file opens.
 

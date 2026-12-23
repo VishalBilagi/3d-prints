@@ -1,21 +1,24 @@
 partdown 2
-part "Key and wallet organizer" {
+part "Key and wallet tray" {
   material "PLA"
   color "#9a9da1"
   made by print(walls: 3, infill: 15)
   or made by print, material "PETG"
 
-  param wallet_long: length = 132 in 110..135 "Wallet bay, length"
-  param wallet_thick: length = 30 in 29..36 "Wallet bay, front to back"
-  param back_height: length = 60 in 50..80 "Height at the back"
-  param front_height: length = 26 in 20..35 "Height at the front"
+  // rough: sized for a typical metal card holder of about 105 x 60 mm, not a measured one
+  param wallet_long: length = 112 in 95..120 "Wallet spot, left to right"
+  param wallet_deep: length = 72 in 64..80 "Wallet spot, front to back"
+  param wallet_drop: length = 10 in 6..14 "How deep the wallet sits"
+  param airpods_wide: length = 60 in 52..66 "AirPods spot, left to right"
+  param airpods_drop: length = 14 in 8..17 "How deep the AirPods sit"
+  param keys_deep: length = 66 in 50..80 "Key tray, front to back"
+  param front_height: length = 20 in 18..26 "Height at the front"
+  param back_height: length = 34 in 28..45 "Height at the back"
   param wall: length = 2.2 in 2..3 "Wall and floor thickness"
 
-  let long = 200
-  let deep = 120
+  let long = wallet_long + airpods_wide + 3 * wall
+  let deep = wallet_deep + keys_deep + 3 * wall
   let corner = 17
-  let x_split = -long / 2 + wall + wallet_long
-  let y_split = deep / 2 - wall - wallet_thick
   let x_in = long / 2 - wall
   let y_in = deep / 2 - wall
   let straight_x = long / 2 - corner
@@ -23,54 +26,56 @@ part "Key and wallet organizer" {
   // why: the reeds overlap, so they join into one skin with no slits
   let reed_x = long / 2 - 1
   let reed_y = deep / 2 - 1
+  let y_row = -y_in + wallet_deep / 2
+  let wallet_x = -x_in + wallet_long / 2
+  let airpods_x = x_in - airpods_wide / 2
 
   // Rounded block with upright reeds all round, which hide the print layers
   sketch body_plan on xy {
     block = rect(long, deep, corner: corner)
     reed = circle(d: 6)
-    front_back = repeat(reed, at: mirrored(row(from: [-straight_x, reed_y], to: [straight_x, reed_y], count: 33), across: x))
-    sides = repeat(reed, at: mirrored(row(from: [reed_x, -straight_y], to: [reed_x, straight_y], count: 17), across: y))
+    front_back = repeat(reed, at: mirrored(row(from: [-straight_x, reed_y], to: [straight_x, reed_y], count: round(2 * straight_x / 5.2) + 1), across: x))
+    sides = repeat(reed, at: mirrored(row(from: [reed_x, -straight_y], to: [reed_x, straight_y], count: round(2 * straight_y / 5.2) + 1), across: y))
     corners = repeat(reed, at: mirrored(ring(center: [straight_x, straight_y], d: 2 * corner - 2, count: 4, start: 18 deg, step: 18 deg), across: both))
     outline = block + front_back + sides + corners
   }
   // why: 5 taller than needed, so the next cut trims every top edge cleanly
   body = extrude(body_plan, back_height + 5)
 
-  // Low at the front to reach the keys, high at the back to hold the wallet up
+  // Low at the front for a quick grab, higher at the back so tossed keys stay in
   sketch side_view on yz {
-    sweep = polygon([[-150, front_height], [-22, front_height], [22, back_height], [150, back_height], [150, 200], [-150, 200]], corner: 38)
+    sweep = polygon([[-150, front_height], [-14, front_height], [26, back_height], [150, back_height], [150, 200], [-150, 200]], corner: 38)
   }
   sweep_cut = cut(side_view)
 
-  // Wallet stands on its long edge here
-  sketch wallet_plan on xy(back_height) {
-    bay = rect(wallet_long, wallet_thick, center: [x_split - wallet_long / 2, y_in - wallet_thick / 2], corner: 14)
-  }
-  wallet_bay = cut(wallet_plan, depth: back_height - wall)
-
-  // Pens or a lip balm stand here
-  sketch pen_plan on xy(back_height) {
-    bay = rect(x_in - x_split - wall, wallet_thick, center: [(x_in + x_split + wall) / 2, y_in - wallet_thick / 2], corner: 14)
-  }
-  pen_bay = cut(pen_plan, depth: back_height - wall)
-
-  // Wide tray for a bunch of keys
+  // Wide open tray to toss keys into
   sketch key_plan on xy(back_height) {
-    bay = rect(wallet_long, y_split - wall + y_in, center: [x_split - wallet_long / 2, (y_split - wall - y_in) / 2], corner: 14)
+    bay = rect(2 * x_in, keys_deep, center: [0, y_in - keys_deep / 2], corner: 14)
   }
   key_tray = cut(key_plan, depth: back_height - wall)
 
-  // Tray for coins or an earbud case
-  sketch coin_plan on xy(back_height) {
-    bay = rect(x_in - x_split - wall, y_split - wall + y_in, center: [(x_in + x_split + wall) / 2, (y_split - wall - y_in) / 2], corner: 14)
+  // Wallet lies flat here on a raised floor, so it's easy to pick up
+  sketch wallet_plan on xy(back_height) {
+    bay = rect(wallet_long, wallet_deep, center: [wallet_x, y_row], corner: 14)
   }
-  coin_tray = cut(coin_plan, depth: back_height - wall)
+  wallet_spot = cut(wallet_plan, depth: back_height - front_height + wallet_drop)
 
-  // Curved floor edges, so keys and coins slide up to your fingers
+  // Snug spot for an AirPods case lying down
+  sketch airpods_plan on xy(back_height) {
+    bay = rect(airpods_wide, wallet_deep, center: [airpods_x, y_row], corner: 14)
+  }
+  airpods_spot = cut(airpods_plan, depth: back_height - front_height + airpods_drop)
+
+  // Opening in the front edge, so a thumb gets hold of the wallet
+  let sill = front_height - wallet_drop
+  sketch thumb_view on xz(deep / 2 + 10) {
+    opening = polygon([[wallet_x - 16, sill], [wallet_x + 16, sill], [wallet_x + 46, sill + 30], [wallet_x - 46, sill + 30]], corner: 6)
+  }
+  thumb_opening = cut(thumb_view, depth: 10 + wall + 6)
+
+  // Curved floor edges, so keys slide up to your fingers
   key_scoop = fillet(edges(key_tray.floor, key_tray.walls), 8)
-  coin_scoop = fillet(edges(coin_tray.floor, coin_tray.walls), 8)
-  wallet_floor = fillet(edges(wallet_bay.floor, wallet_bay.walls), 3)
-  pen_floor = fillet(edges(pen_bay.floor, pen_bay.walls), 3)
+  airpods_floor = fillet(edges(airpods_spot.floor, airpods_spot.walls), 4)
 
   frame print_bed = place(body.bottom, at: [0, 0])
 }
