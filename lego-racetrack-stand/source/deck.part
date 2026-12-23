@@ -33,51 +33,36 @@ part "Track, upper half" {
   outer_corner = fillet(edges(deck.side(outline.seg[0]), deck.side(outline.seg[1])), 18)
   inner_corner = fillet(edges(deck.side(outline.seg[1]), deck.side(outline.seg[2])), 9)
 
-  // Curb: a red comb drops in here, and the gray blocks between its teeth stay
+  // Curbs along both edges: red combs drop in here, and the gray blocks between their teeth stay.
+  // The strip that joins the teeth is on the road side, so every tooth's pocket is a short bridge in print.
   let curb_deep = 3
   let curb_w = 12
   let spine = 2.4
-  let curb_from = 4 deg
-  let blocks = 9
-  let block = 9 deg
-  let slack = play / inner_r * 57.3 deg
-  let ring_piece = formula(r1, r2, a1, a2, is: path(inn(r1, a1), arc(inn(r1, a2), through: inn(r1, (a1 + a2) / 2)), line(inn(r2, a2)), arc(inn(r2, a1), through: inn(r2, (a1 + a2) / 2))))
-  sketch curb_plan on xy {
-    rim_slot = ring_piece(inner_r - 3, inner_r + spine + play, curb_from - slack, curb_from + blocks * block + slack)
-    t0 = ring_piece(inner_r, inner_r + curb_w + play, curb_from - slack, curb_from + block + slack)
-    t1 = ring_piece(inner_r, inner_r + curb_w + play, curb_from + 2 * block - slack, curb_from + 3 * block + slack)
-    t2 = ring_piece(inner_r, inner_r + curb_w + play, curb_from + 4 * block - slack, curb_from + 5 * block + slack)
-    t3 = ring_piece(inner_r, inner_r + curb_w + play, curb_from + 6 * block - slack, curb_from + 7 * block + slack)
-    t4 = ring_piece(inner_r, inner_r + curb_w + play, curb_from + 8 * block - slack, curb_from + 9 * block + slack)
-    outline = rim_slot + t0 + t1 + t2 + t3 + t4
+  // Both curbs start at the seam with half a gray block, so one whole gray block spans the seam. They stop just before the rounded corners.
+  let in_block = 9.25 deg
+  let in_teeth = 5
+  let out_block = 2.63 deg
+  let out_teeth = 13
+  let in_curb_end = (2 * in_teeth - 0.5) * in_block
+  let out_curb_end = (2 * out_teeth - 0.5) * out_block
+  // Centers of the two edges' circles, with X toward the seam
+  frame in_center = place(origin: [(half + inner_r) * sin(yaw), (half + inner_r) * cos(yaw), 0], z: [0, 0, 1], x: [-sin(yaw), -cos(yaw), 0])
+  frame out_center = place(origin: [(outer_r - half) * sin(yaw), (outer_r - half) * cos(yaw), 0], z: [0, 0, 1], x: [-sin(yaw), -cos(yaw), 0])
+  let ring_piece = formula(r1, r2, a1, a2, is: path([r1 * cos(a1), r1 * sin(a1)], arc([r1 * cos(a2), r1 * sin(a2)], through: [r1 * cos((a1 + a2) / 2), r1 * sin((a1 + a2) / 2)]), line([r2 * cos(a2), r2 * sin(a2)]), arc([r2 * cos(a1), r2 * sin(a1)], through: [r2 * cos((a1 + a2) / 2), r2 * sin((a1 + a2) / 2)])))
+  let in_slack = play / inner_r * 57.3 deg
+  let out_slack = play / outer_r * 57.3 deg
+  sketch in_curb_plan on in_center {
+    strip = ring_piece(inner_r + curb_w - spine - play, inner_r + curb_w + play, -2 deg, in_curb_end + in_slack)
+    tooth = ring_piece(inner_r - 3, inner_r + curb_w, in_block / 2 - in_slack, 1.5 * in_block + in_slack)
+    outline = strip + spin(tooth, count: in_teeth, step: 2 * in_block)
   }
-  curb_slot = cut(curb_plan, depth: curb_deep)
-
-  // Painted lines on the road, as shallow grooves
-  sketch line_plan on xy {
-    edge_line = stroke(out(outer_r - 13, 2 deg), arc(out(outer_r - 13, 67 deg), through: out(outer_r - 13, 34 deg)), width: 2)
-    curb_line = ring_piece(inner_r + curb_w + 0.1, inner_r + curb_w + 1.3, curb_from, curb_from + blocks * block)
-    outline = edge_line + curb_line
+  in_curb_slot = cut(in_curb_plan, depth: curb_deep)
+  sketch out_curb_plan on out_center {
+    strip = ring_piece(outer_r - curb_w - play, outer_r - curb_w + spine + play, -1 deg, out_curb_end + out_slack)
+    tooth = ring_piece(outer_r - curb_w, outer_r + 3, out_block / 2 - out_slack, 1.5 * out_block + out_slack)
+    outline = strip + spin(tooth, count: out_teeth, step: 2 * out_block)
   }
-  lines = cut(line_plan, depth: 0.8)
-
-  // Slots for the guard rail's posts
-  let rail_r = outer_r - 6
-  let posts = 8
-  let post_from = 4 deg
-  let post_step = 8.6 deg
-  sketch post_plan on xy {
-    s0 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from - yaw), by: out(rail_r, post_from))
-    s1 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + post_step - yaw), by: out(rail_r, post_from + post_step))
-    s2 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 2 * post_step - yaw), by: out(rail_r, post_from + 2 * post_step))
-    s3 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 3 * post_step - yaw), by: out(rail_r, post_from + 3 * post_step))
-    s4 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 4 * post_step - yaw), by: out(rail_r, post_from + 4 * post_step))
-    s5 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 5 * post_step - yaw), by: out(rail_r, post_from + 5 * post_step))
-    s6 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 6 * post_step - yaw), by: out(rail_r, post_from + 6 * post_step))
-    s7 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 7 * post_step - yaw), by: out(rail_r, post_from + 7 * post_step))
-    outline = s0 + s1 + s2 + s3 + s4 + s5 + s6 + s7
-  }
-  post_slots = cut(post_plan)
+  out_curb_slot = cut(out_curb_plan, depth: curb_deep)
 
   // Seat for the frame's beam underneath, with a deeper cross slot that holds the halves together
   let beam_w = 48
@@ -89,13 +74,13 @@ part "Track, upper half" {
   sketch key_plan on xy(5.2 - thick) { outline = rect(key_w + 2 * play, beam_w + 2 * play, center: [key_u, 0]) }
   key_slot = cut(key_plan, depth: 10)
 
-  // V-shaped tongue and groove, so the two halves meet flush
+  // V-shaped tongue and groove between the curbs, so the two halves meet flush
   frame tongue_at = place(origin: [34 * sin(yaw), 34 * cos(yaw), 0], z: [sin(yaw), cos(yaw), 0], x: [-cos(yaw), sin(yaw), 0])
   sketch tongue_plan on tongue_at { outline = polygon([[-1, -1.7], [0, -1.7], [2, -3.7], [2, -4.3], [0, -6.3], [-1, -6.3]]) }
-  tongue = extrude(tongue_plan, 32)
+  tongue = extrude(tongue_plan, 28)
   frame groove_at = place(origin: [-33.5 * sin(yaw), -33.5 * cos(yaw), 0], z: [sin(yaw), cos(yaw), 0], x: [cos(yaw), -sin(yaw), 0])
   sketch groove_plan on groove_at { outline = polygon([[-1, 0.4], [0, 1.4], [2.4, 3.8], [2.4, 4.2], [0, 6.6], [-1, 7.6]]) }
-  groove = cut(groove_plan, depth: 35)
+  groove = cut(groove_plan, depth: 29)
 
   // Slimmer look from below
   lower_edge = chamfer(edges(deck.end, deck.side(outline.seg[1])), 2.5)

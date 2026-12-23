@@ -1,0 +1,25 @@
+partdown 2
+part "Curb, outside bend" {
+  use deck = part("deck.part")
+  material "PLA"
+  color "#c8262c"
+  made by print(walls: 3, infill: 15, supports: false)
+
+  // The same comb for the long outside edge
+  let deep = deck.curb_deep - 0.1
+  let r = deck.outer_r
+  let block = deck.out_block
+  let gap = 0.1 / r * 57.3 deg
+  // Origin: middle of the whole track, on the road. This frame is the middle of the edge's circle, with X toward the seam.
+  frame at_seam = place(origin: [(r - deck.width / 2) * sin(deck.yaw), (r - deck.width / 2) * cos(deck.yaw), 0], z: [0, 0, 1], x: [-sin(deck.yaw), -cos(deck.yaw), 0])
+  let ring_piece = formula(r1, r2, a1, a2, is: path([r1 * cos(a1), r1 * sin(a1)], arc([r1 * cos(a2), r1 * sin(a2)], through: [r1 * cos((a1 + a2) / 2), r1 * sin((a1 + a2) / 2)]), line([r2 * cos(a2), r2 * sin(a2)]), arc([r2 * cos(a1), r2 * sin(a1)], through: [r2 * cos((a1 + a2) / 2), r2 * sin((a1 + a2) / 2)])))
+  sketch comb_plan on at_seam {
+    strip = ring_piece(r - deck.curb_w, r - deck.curb_w + deck.spine, gap, deck.out_curb_end)
+    tooth = ring_piece(r - deck.curb_w + 1, r, block / 2, 1.5 * block)
+    outline = strip + spin(tooth, count: deck.out_teeth, step: 2 * block)
+  }
+  comb = extrude(comb_plan, deep, down: true)
+
+  frame road = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(comb.start, at: [75, -60])
+}
