@@ -5,9 +5,9 @@ part "Headset stand" {
   made by print(walls: 3, infill: 15)
   or made by print, material "PETG"
 
-  // rough: cushion size from a replacement-pad maker's listing (106 x 88 x 28 mm), not measured on the headset
-  param cushion_wide: length = 88 in 80..98 "Ear cushion, front to back"
-  param cushion_tall: length = 106 in 96..116 "Ear cushion, top to bottom"
+  // rough: midway between two replacement cushions sold for the Stealth 700 Gen 2: 106 x 88 x 28 and 113 x 93 x 28 mm
+  param cushion_wide: length = 91 in 80..98 "Ear cushion, front to back"
+  param cushion_tall: length = 110 in 96..118 "Ear cushion, top to bottom"
   param divider: length = 30 in 16..60 "Gap between the cushions"
   param rail: length = 84 in 70..110 "Cradle, side to side"
   param lift: length = 11 in 6..20 "Air under the cushions"
@@ -52,7 +52,7 @@ part "Headset stand" {
 
   // Divider keeps the two cushions apart, and narrows upward so they slide on
   sketch divider_view on xz {
-    fin = polygon([[-divider / 2, 2], [divider / 2, 2], [divider / 2, 24], [divider / 2 - 5, 62], [5 - divider / 2, 62], [-divider / 2, 24]], corner: [0, 0, 20, 0, 0, 20])
+    fin = polygon([[-divider / 2, 2], [divider / 2, 2], [divider / 2, 24], [divider / 2 - 5, top - 4], [5 - divider / 2, top - 4], [-divider / 2, 24]], corner: [0, 0, 20, 0, 0, 20])
   }
   divider_fin = extrude(divider_view, 2 * touch_y + 3, both: true)
 
