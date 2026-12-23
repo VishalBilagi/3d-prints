@@ -1,47 +1,97 @@
 partdown 2
-part "Headset (stand-in)" {
-  // rough: cushions are midway between two listed sizes, 28 mm thick. Housings, headband and overall height are guesses
+part "Stealth 700 Gen 2 (stand-in)" {
+  use cradle = part("cradle.part")
+  // rough: outline, thickness, lean and headband are read off front, side and cushion photos, scaled to the listed cushion sizes. Good to a few mm
   material "ABS"
-  color "#34363b"
+  color "#2b2c30"
   mass 381 g
   bought
-  param cushion_wide: length = 91 in 84..98 "Ear cushion, front to back"
-  param cushion_tall: length = 110 in 100..118 "Ear cushion, top to bottom"
-  param gap: length = 32 in 16..60 "Gap between the cushions"
-  let mid = cushion_tall / 2
-  let inner = gap / 2
-  let w = cushion_wide
-  let h = cushion_tall
 
-  sketch cushion_out on yz(inner) { ring_shape = ellipse(w, h, center: [0, mid]) }
-  cushion = extrude(cushion_out, 28)
-  cushion_edge = fillet(edges(cushion, circular) + edges(cushion.start) + edges(cushion.end), 8)
-  sketch core_plan on yz(inner + 14) { c = ellipse(w - 8, h - 8, center: [0, mid]) }
-  core = extrude(core_plan, 18)
-  sketch h0 on yz(inner + 29.5) { s = ellipse(w - 3, h - 3, center: [0, mid]) }
-  sketch h1 on yz(inner + 44) { s = ellipse(w - 5, h - 5, center: [0, mid]) }
-  sketch h2 on yz(inner + 55) { s = ellipse(w - 26, h - 26, center: [0, mid]) }
-  housing = loft([h0, h1])
-  bevel = loft([h1, h2])
-  sketch plate_plan on yz(inner + 54) { s = ellipse(w - 34, h - 34, center: [0, mid]) }
-  plate = extrude(plate_plan, 3.5)
-  sketch ear_plan on yz(inner) { ear = ellipse(46, 66, center: [0, mid]) }
-  ear_opening = cut(ear_plan, both: true, depth: 32)
+  let w = cradle.w
+  let h = cradle.h
+  let cl = cradle.cl
+  let sl = cradle.sl
+  let cx = cradle.cx
+  let cz = cradle.cz
+  let rear = 6
+  let at_x = formula(n, v, is: cx + n * cl + v * sl)
+  let at_z = formula(n, v, is: cz - n * sl + v * cl)
+  // The cushion's edge from a photo, seen from inside the left cup. y points to the back of the head
+  let rim = formula(s, is: spline([[-0.058 * w * s, 0.5 * h * s], [-0.183 * w * s, 0.48 * h * s], [-0.281 * w * s, 0.422 * h * s], [-0.352 * w * s, 0.306 * h * s], [-0.406 * w * s, 0.198 * h * s], [-0.455 * w * s, 0.078 * h * s], [-0.491 * w * s, -0.051 * h * s], [-0.5 * w * s, -0.151 * h * s], [-0.482 * w * s, -0.251 * h * s], [-0.432 * w * s, -0.347 * h * s], [-0.343 * w * s, -0.427 * h * s], [-0.218 * w * s, -0.478 * h * s], [-0.058 * w * s, -0.5 * h * s], [0.085 * w * s, -0.487 * h * s], [0.209 * w * s, -0.44 * h * s], [0.297 * w * s, -0.347 * h * s], [0.373 * w * s, -0.213 * h * s], [0.439 * w * s, -0.071 * h * s], [0.486 * w * s, 0.032 * h * s], [0.5 * w * s, 0.123 * h * s], [0.477 * w * s, 0.214 * h * s], [0.397 * w * s, 0.311 * h * s], [0.263 * w * s, 0.397 * h * s], [0.102 * w * s, 0.477 * h * s]]))
 
-  // Arm from the housing up to the headband
-  sketch arm_plan on xy(mid + 28) { arm = rect(9, 34, center: [inner + 45, 0], corner: 3) }
-  arm = extrude(arm_plan, 40)
-  sketch slider_plan on xy(mid + 60) { slider = rect(4, 22, center: [inner + 45, 0], corner: 1.5) }
-  slider = extrude(slider_plan, 26)
-  other_side = mirror(cushion + cushion_edge + core + housing + bevel + plate + ear_opening + arm + slider, across: yz)
+  frame f0 = place(origin: [at_x(-28, 0), 0, at_z(-28, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
+  frame f1 = place(origin: [at_x(0, 0), 0, at_z(0, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
+  frame f2 = place(origin: [at_x(3, 0), 0, at_z(3, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
+  frame f3 = place(origin: [at_x(18.5, 0), 0, at_z(18.5, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
+  frame f4 = place(origin: [at_x(24, 0), 0, at_z(24, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
+  frame f5 = place(origin: [at_x(30, 0), 0, at_z(30, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
+  frame f6 = place(origin: [at_x(33, 0), 0, at_z(33, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
+  frame f7 = place(origin: [at_x(7, 0), 0, at_z(7, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
+  frame f8 = place(origin: [at_x(15, 0), 0, at_z(15, 0)], z: [cl, 0, -sl], x: [0, 1, 0])
 
-  // Headband with its cushion
-  let bx = inner + 45
-  sketch band_section on xy(mid + 78) { strap = rect(8, 36, center: [bx, 0], corner: 3) }
-  band = sweep(band_section, along: spline([[bx, 0, mid + 78], [bx - 2, 0, mid + 100], [bx - 18, 0, mid + 128], [bx - 40, 0, mid + 141], [0, 0, mid + 145], [40 - bx, 0, mid + 141], [18 - bx, 0, mid + 128], [2 - bx, 0, mid + 100], [-bx, 0, mid + 78]]))
-  pad = tube(along: spline([[bx - 22, 0, mid + 117], [bx - 40, 0, mid + 131], [0, 0, mid + 136], [40 - bx, 0, mid + 131], [22 - bx, 0, mid + 117]]), d: 13)
+  // One cup: cushion, silver ring, housing, domed cap
+  sketch p0 on f0 { o = rim(0.99) }
+  cushion = extrude(p0, 28.5)
+  soft = fillet(edges(cushion.start), 8)
+  sketch ear_plan on f1 { o = rim(0.52) }
+  ear = cut(ear_plan, depth: 40)
+  sketch p1 on f1 { o = rim(1) }
+  ring_band = extrude(p1, 3.2)
+  sketch p2 on f2 { o = rim(0.985) }
+  housing = extrude(p2, 15.7)
+  sketch p3 on f3 { o = rim(0.96) }
+  sketch p4 on f4 { o = rim(0.91) }
+  sketch p5 on f5 { o = rim(0.74) }
+  sketch p6 on f6 { o = rim(0.45) }
+  cap = loft([p3, p4, p5, p6])
+  // Upper cap, which narrows to the swivel
+  sketch yoke_plan on f8 { o = polygon([[-0.48 * w, 2], [-0.44 * w, 14], [-9, 67], [-7, 77], [21, 77], [25, 66], [0.47 * w, 34], [0.51 * w, 14], [0.5 * w, 2]], corner: [2, 4, 8, 4, 4, 8, 8, 4, 2]) }
+  yoke = extrude(yoke_plan, 9)
+  sketch seam_plan on f6 { o = rect(130, 2.6, turn: 3 deg) }
+  seam = cut(seam_plan, depth: 13)
+  swivel = tube(along: [[at_x(14, 68), rear, at_z(14, 68)], [at_x(12, 82), rear, at_z(12, 82)]], d: 17)
+  other_cup = mirror(cushion + soft + ear + ring_band + housing + cap + yoke + seam + swivel, across: yz)
 
-  color cushion "#26282c"
-  color plate "#4a4d54"
-  frame underside = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // Left cup only: volume wheels, buttons and the stowed microphone
+  sketch keys_plan on f7 {
+    wheel1 = circle(d: 11, center: [0.4 * w, -0.03 * h])
+    wheel2 = circle(d: 11, center: [0.345 * w, -0.14 * h])
+    key1 = circle(d: 7, center: [0.322 * w, -0.25 * h])
+    key2 = circle(d: 7, center: [0.262 * w, -0.345 * h])
+    key3 = circle(d: 7, center: [0.185 * w, -0.41 * h])
+  }
+  keys = extrude(keys_plan, 7)
+  sketch mic_plan on f7 {
+    hinge = rect(10, 11, center: [-0.45 * w, -0.32 * h], corner: 2, turn: 35 deg)
+    boom = stroke([-0.47 * w, -0.32 * h], spline([[-0.515 * w, -0.13 * h], [-0.47 * w, 0.08 * h], [-0.37 * w, 0.3 * h]]), width: 6)
+    o = hinge + boom
+  }
+  mic = extrude(mic_plan, 8)
+
+  // Headband
+  let bx = at_x(12, 80)
+  let bz = at_z(12, 80)
+  sketch band_view on xz(-rear - 21) {
+    strap = stroke([1.0 * bx, bz], spline([[0.985 * bx, bz + 18], [0.915 * bx, bz + 37], [0.8 * bx, bz + 53], [0.62 * bx, bz + 66], [0.42 * bx, bz + 74], [0.21 * bx, bz + 79], [0, bz + 80.5], [-0.21 * bx, bz + 79], [-0.42 * bx, bz + 74], [-0.62 * bx, bz + 66], [-0.8 * bx, bz + 53], [-0.915 * bx, bz + 37], [-0.985 * bx, bz + 18], [-1.0 * bx, bz]]), width: 9)
+  }
+  band = extrude(band_view, 42)
+  sketch pad_view on xz(-rear - 18) {
+    pad = stroke([0.811 * bx, bz + 31.7], spline([[0.713 * bx, bz + 45], [0.562 * bx, bz + 55.6], [0.385 * bx, bz + 62.6], [0.2 * bx, bz + 67.1], [0, bz + 68.5], [-0.2 * bx, bz + 67.1], [-0.385 * bx, bz + 62.6], [-0.562 * bx, bz + 55.6], [-0.713 * bx, bz + 45], [-0.811 * bx, bz + 31.7]]), width: 16)
+  }
+  band_pad = extrude(pad_view, 36)
+  // End blocks that hold the swivels
+  sketch end_view on xz(-rear - 18) {
+    end_block = polygon([[bx - 9, bz - 5], [bx + 4, bz - 5], [bx + 4, bz + 12], [bx - 6, bz + 22]], corner: 2)
+    o = end_block + mirror(end_block, across: y)
+  }
+  end_blocks = extrude(end_view, 36)
+
+  color cushion "#1c1d20"
+  color ring_band "#c4c7cb"
+  color cap "#26272b"
+  color yoke "#303136"
+  color band_pad "#1c1d20"
+  color keys "#4a4c52"
+  color mic "#3a3b40"
+  frame stand = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
