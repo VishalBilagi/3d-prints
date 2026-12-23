@@ -1,9 +1,11 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 const PLATE = 256 // mm, the Bambu Lab A1's build plate
 const DEFAULT_COLOR = '#9a9da1'
-export const SWAY = 0.6 // radians that a model on show turns to each side
+export const POSE = -0.35 // radians that a model in the grid rests at
+export const TURN = 0.7 // and the furthest it turns to each side
 
 const loaders = {
   stl: async () => new (await import('three/addons/loaders/STLLoader.js')).STLLoader(),
@@ -59,7 +61,24 @@ export async function loadModel(file, colors) {
   model.position.sub(new THREE.Vector3(center.x, center.y, box.min.z))
   const holder = new THREE.Group()
   holder.add(model)
-  return { object: holder, size: box.getSize(new THREE.Vector3()) }
+  return { object: holder, size: box.getSize(new THREE.Vector3()), outline: samplePoints(holder) }
+}
+
+/** Up to about 1500 of the model's corners, enough to tell how much room it needs. */
+function samplePoints(object) {
+  const points = []
+  object.updateMatrixWorld(true)
+  let total = 0
+  object.traverse((part) => { total += part.isMesh ? part.geometry.attributes.position.count : 0 })
+  const every = Math.max(1, Math.floor(total / 1500))
+  object.traverse((part) => {
+    if (!part.isMesh) return
+    const { position } = part.geometry.attributes
+    for (let i = 0; i < position.count; i += every) {
+      points.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(part.matrixWorld))
+    }
+  })
+  return points
 }
 
 export function disposeModel({ object }) {
@@ -73,20 +92,24 @@ export class Viewer {
   constructor({ interactive = false } = {}) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !interactive })
     this.renderer.shadowMap.enabled = true
+    this.renderer.toneMapping = THREE.NeutralToneMapping // keeps the filament colors true
     this.canvas = this.renderer.domElement
     this.scene = new THREE.Scene()
     this.camera = new THREE.PerspectiveCamera(30, 1, 1, 5000)
     this.camera.up.set(0, 0, 1)
     this.target = new THREE.Vector3()
 
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#4a4d55', 1.7))
-    this.sun = new THREE.DirectionalLight('#ffffff', 2.8)
+    // Soft light from a plain white room, plus one lamp that casts the shadow.
+    const light = new THREE.PMREMGenerator(this.renderer)
+    this.scene.environment = light.fromScene(new RoomEnvironment(), 0.04).texture
+    this.scene.environmentIntensity = 0.42
+    this.scene.environmentRotation.x = Math.PI / 2 // the room is built with Y up
+    light.dispose()
+    this.sun = new THREE.DirectionalLight('#ffffff', 1.7)
     this.sun.castShadow = true
     this.sun.shadow.mapSize.set(2048, 2048)
     this.sun.shadow.normalBias = 0.15
-    const rim = new THREE.DirectionalLight('#ffb3a8', 1.6)
-    rim.position.set(1, 1.2, 0.35)
-    this.scene.add(this.sun, this.sun.target, rim)
+    this.scene.add(this.sun, this.sun.target)
 
     const lines = []
     for (let at = 0; at <= PLATE / 2; at += 10) {
@@ -94,6 +117,7 @@ export class Viewer {
     }
     const grid = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lines, 3))
     this.grid = new THREE.LineSegments(grid, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.09 }))
+    this.grid.visible = interactive
     this.scene.add(this.grid)
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.55 }))
     this.floor.position.z = -0.05
@@ -120,7 +144,6 @@ export class Viewer {
     this.model = model
     if (!model) return this.render()
     this.scene.add(model.object)
-    this.angle = 0
 
     const reach = model.size.length() / 2
     this.sun.position.set(-reach * 1.2, -reach * 0.8, reach * 3)
@@ -129,35 +152,22 @@ export class Viewer {
     this.frame()
   }
 
-  /** Turns the model and its plate, as if on a turntable. */
+  /** Turns the model, as if on a turntable. */
   turn(angle) {
     if (!this.model) return
-    this.angle = angle
-    this.model.object.rotation.z = this.grid.rotation.z = angle
-    this.frame()
+    this.model.object.rotation.z = angle
+    this.render()
   }
 
   /** Puts the camera where the whole model just fits. */
   frame() {
     if (!this.model) return
-    const { size } = this.model
     const direction = new THREE.Vector3(0, -1, 0.95).normalize()
-    this.target.set(0, 0, size.z / 2)
+    this.target.set(0, 0, this.model.size.z / 2)
     this.camera.position.copy(this.target).add(direction)
     this.camera.lookAt(this.target)
-    this.camera.updateMatrixWorld()
-
-    const toCamera = this.camera.quaternion.clone().invert()
-    const tanY = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * 0.86
-    const tanX = tanY * this.camera.aspect
-    let distance = 0
-    // Models on show keep one distance through the whole sway, so they don't pulse.
-    const angles = this.controls ? [0] : [-SWAY, -SWAY / 2, 0, SWAY / 2, SWAY, this.angle]
-    const up = new THREE.Vector3(0, 0, 1)
-    for (const angle of angles) for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) {
-      const corner = new THREE.Vector3(x * size.x, y * size.y, z * size.z).applyAxisAngle(up, angle).applyQuaternion(toCamera)
-      distance = Math.max(distance, corner.z + Math.abs(corner.x) / tanX, corner.z + Math.abs(corner.y) / tanY)
-    }
+    // The grid draws the same model many times at one shape, so keep the answer.
+    const distance = this.controls ? this.fit() : (this.model.distance ??= this.fit())
     this.camera.position.copy(this.target).addScaledVector(direction, distance)
     this.camera.near = distance / 100
     this.camera.far = distance * 20
@@ -169,6 +179,23 @@ export class Viewer {
       this.controls.update()
     }
     this.render()
+  }
+
+  /** How far from the target the camera must be to see the whole model. */
+  fit() {
+    const toCamera = this.camera.quaternion.clone().invert()
+    const tanY = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * (this.controls ? 0.74 : 0.84) // room for the buttons
+    const tanX = tanY * this.camera.aspect
+    // A model in the grid must fit at every angle it can turn to.
+    const angles = this.controls ? [0] : [-TURN, POSE, 0, -POSE, TURN]
+    const up = new THREE.Vector3(0, 0, 1)
+    const at = new THREE.Vector3()
+    let distance = 0
+    for (const angle of angles) for (const point of this.model.outline) {
+      at.copy(point).sub(this.target).applyAxisAngle(up, angle).applyQuaternion(toCamera)
+      distance = Math.max(distance, at.z + Math.abs(at.x) / tanX, at.z + Math.abs(at.y) / tanY)
+    }
+    return distance
   }
 
   render() {

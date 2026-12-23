@@ -14,7 +14,7 @@ const SKIP = new Set(['site', '_site', 'node_modules'])
 
 // How the filament names used in a README's "colors" line look on screen.
 // Any other name is used as a CSS color.
-const FILAMENT = { gray: '#9a9da1', grey: '#9a9da1', red: '#c8262c' }
+const FILAMENT = { gray: '#9a9da1', grey: '#9a9da1', red: '#c8262c', black: '#26272a', white: '#f1f1ef' }
 
 /** Splits a README into its front matter (key: value lines) and its body. */
 export function readFrontMatter(text) {
@@ -154,7 +154,7 @@ function build({ root, out }) {
   fs.copyFileSync(path.join(font, 'files/archivo-latin-standard-normal.woff2'), path.join(out, 'fonts/archivo.woff2'))
   fs.copyFileSync(path.join(font, 'LICENSE'), path.join(out, 'fonts/LICENSE.txt'))
 
-  fs.writeFileSync(path.join(out, 'prints.json'), JSON.stringify(prints, null, 1))
+  fs.writeFileSync(path.join(out, 'prints.json'), JSON.stringify({ repo: repoUrl, prints }, null, 1))
   for (const p of prints) console.log(`${p.folder}: ${p.files.length} model(s), tags: ${p.tags.join(', ') || 'none'}`)
   console.log(`Built ${prints.length} prints into ${path.relative(process.cwd(), out) || out}`)
 }

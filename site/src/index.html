@@ -4,50 +4,81 @@
 <meta charset="utf-8">
 <title>3D prints</title>
 <meta name="description" content="3D printable models to turn around, filter by tag and download.">
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#141517">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="hero" class="stage">
-  <p class="wait" id="hero-status" role="status">Loading model…</p>
-  <h1>3D prints</h1>
-  <div class="feature">
-    <div><h2 id="hero-title"></h2><p id="hero-size"></p></div>
-    <a id="hero-open" class="button">Open model</a>
-    <div class="steps" id="steps">
-      <button type="button" id="prev" aria-label="Previous print"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button type="button" id="next" aria-label="Next print"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-  </div>
+<header class="bar">
+  <h1><a href="./">3D prints</a></h1>
+  <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <input id="search" type="search" placeholder="Search prints" aria-label="Search prints" autocomplete="off" enterkeyhint="search">
+  </label>
+  <a id="repo" class="quiet" hidden>GitHub</a>
 </header>
-<main>
-  <div class="tools">
-    <input id="search" type="search" placeholder="Search prints" aria-label="Search prints" autocomplete="off">
-    <label>Sort <select id="sort"><option value="newest">Newest</option><option value="name">Name</option></select></label>
-    <label class="check"><input id="group" type="checkbox"> Group by tag</label>
-  </div>
-  <div id="tags" role="group" aria-label="Filter by tag"></div>
-  <p id="count" role="status">Loading prints…</p>
-  <div id="list"></div>
-</main>
-<dialog id="detail" aria-labelledby="detail-title">
+
+<div class="quick">
+  <button type="button" id="open-filters" aria-controls="filters" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+    Filters
+  </button>
+  <div id="chips" role="group" aria-label="Filter by tag"></div>
+</div>
+
+<div class="layout">
+  <aside id="filters" aria-label="Filters">
+    <div class="drawer-head">
+      <h2>Filters</h2>
+      <button type="button" id="close-filters" class="round" aria-label="Close filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <button type="button" id="all" class="row"><span>All prints</span><b id="all-count"></b></button>
+    <fieldset id="tag-group"><legend>Tags</legend><div id="tags"></div></fieldset>
+    <fieldset id="filament-group"><legend>Filament</legend><div id="filaments"></div></fieldset>
+    <button type="button" id="apply" class="button">Show prints</button>
+  </aside>
+  <div id="shade"></div>
+
+  <main>
+    <div class="head">
+      <p id="count" role="status">Loading prints…</p>
+      <button type="button" id="clear" class="quiet" hidden>Clear filters</button>
+      <div id="sort" class="switch" role="group" aria-label="Sort prints">
+        <button type="button" data-sort="newest">Newest</button>
+        <button type="button" data-sort="name">Name</button>
+      </div>
+    </div>
+    <div id="grid"></div>
+    <p id="empty" hidden>No prints match. Try another word or clear the filters.</p>
+  </main>
+</div>
+
+<dialog id="detail" aria-labelledby="title">
   <div class="stage" id="stage">
     <p class="wait" id="stage-status" role="status"></p>
-    <button id="close" type="button" aria-label="Close">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-    </button>
-    <button id="reset" type="button">Reset view</button>
+    <button type="button" id="prev" class="round" aria-label="Previous print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="next" class="round" aria-label="Next print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="hint">Drag to turn. Each square is 10 mm.</p>
+    <button type="button" id="reset" class="quiet">Reset view</button>
   </div>
   <div class="info">
-    <h2 id="detail-title"></h2>
-    <p id="detail-summary"></p>
-    <div id="files" role="group" aria-label="Model files"></div>
-    <dl><div><dt>Size</dt><dd id="size"></dd></div><div id="filament-row"><dt>Filament</dt><dd id="filament"></dd></div></dl>
-    <div class="actions"><a id="download" class="button" download>Download model</a><a id="source">View on GitHub</a></div>
-    <div id="detail-tags" class="tag-list"></div>
-    <div id="notes"></div>
+    <div class="scroll">
+      <h2 id="title"></h2>
+      <p id="summary"></p>
+      <div id="files" class="switch" role="group" aria-label="Model files"></div>
+      <dl>
+        <div><dt>Size</dt><dd id="size"></dd></div>
+        <div id="filament-row"><dt>Filament</dt><dd id="filament"></dd></div>
+        <div id="tag-row"><dt>Tags</dt><dd id="detail-tags"></dd></div>
+      </dl>
+      <div id="notes"></div>
+    </div>
+    <div class="actions">
+      <a id="download" class="button" download></a>
+      <a id="source" class="button plain">View on GitHub</a>
+    </div>
   </div>
+  <button type="button" id="close" class="round" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
 <noscript>This gallery needs JavaScript to draw the models.</noscript>
 <script type="module" src="app.js"></script>
