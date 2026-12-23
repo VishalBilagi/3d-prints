@@ -1,0 +1,37 @@
+partdown 2
+part "Pi 5 in 52Pi metal case" {
+  use body = part("body.part")
+  material "6061-T6"
+  color "#26282b"
+  bought
+  mass 190 g
+  // rough: a stand-in at the listed 95 x 65 x 35 mm. Fins, fan and exact openings are guesses
+  let z0 = body.wall + body.lift
+  let x0 = -body.case_long / 2
+  let xr = body.case_long / 2
+  // board edge inside the case
+  let bx = x0 + 4
+  let by = -28
+  let top = z0 + body.case_tall
+  sketch plan on xy(z0) { outline = rect(body.case_long, body.case_deep, corner: 4) }
+  shell_block = extrude(plan, body.case_tall)
+  sketch fin_plan on xy(top) { fins = repeat(rect(2, body.case_deep + 2), at: row(from: [x0 + 8, 0], to: [xr - 8, 0], count: 16)) - circle(d: 46) }
+  fins = cut(fin_plan, depth: 5)
+  sketch fan_plan on xy(top) { ring_shape = circle(d: 38) - circle(d: 16) }
+  fan = cut(fan_plan, depth: 6)
+  sketch usb_view on yz(xr) {
+    ethernet = rect(16, 13.5, center: [by + 10.2, z0 + 14])
+    usb_a = rect(14.5, 16, center: [by + 29.1, z0 + 15])
+    usb_b = rect(14.5, 16, center: [by + 47, z0 + 15])
+  }
+  usb_ports = cut(usb_view, depth: 12)
+  sketch power_view on xz(body.case_deep / 2) {
+    usb_c = rect(10, 4.5, center: [bx + 11.2, z0 + 9], corner: 1.5)
+    hdmi_a = rect(8, 4.5, center: [bx + 25.8, z0 + 9], corner: 1)
+    hdmi_b = rect(8, 4.5, center: [bx + 39.2, z0 + 9], corner: 1)
+  }
+  power_ports = cut(power_view, depth: 8)
+  sketch card_view on xy(z0 + 5) { card = rect(12, 16, center: [x0, 0]) }
+  card_slot = cut(card_view, depth: 5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

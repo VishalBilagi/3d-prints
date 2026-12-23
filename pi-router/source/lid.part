@@ -1,0 +1,49 @@
+partdown 2
+part "Router lid" {
+  use body = part("body.part")
+  material "PETG"
+  color "#b3261e"
+  made by print(walls: 3, infill: 20)
+  or made by print, material "PLA", warning "PLA can soften near a hot metal case"
+
+  param thick: length = 3 in 2.4..5 "Lid thickness"
+  param lip_gap: length = 0.35 in 0.2..0.8 "Gap around the lid's lip"
+  param slot_wide: length = 5 in 3..6 "Width of the air slots"
+
+  let z0 = body.rim
+  let y_edge = body.pocket_y / 2 + body.divider
+
+  // Same reeded outline as the body, stopping short of the adapter bay
+  sketch lid_plan on xy(z0) {
+    let_block = rect(body.long, body.deep, center: [0, body.y_mid], corner: body.corner)
+    reed = circle(d: 6)
+    front = repeat(reed, at: row(from: [-body.sx, body.y_front + 1], to: [body.sx, body.y_front + 1], count: round(2 * body.sx / 5.2) + 1))
+    sides = move(repeat(reed, at: mirrored(row(from: [body.long / 2 - 1, -body.sy], to: [body.long / 2 - 1, body.sy], count: round(2 * body.sy / 5.2) + 1), across: y)), by: [0, body.y_mid])
+    corners = move(repeat(reed, at: mirrored(ring(center: [body.sx, body.sy], d: 2 * body.corner - 2, count: 3, start: 22.5 deg, step: 22.5 deg), across: both)), by: [0, body.y_mid])
+    keep_front = rect(200, 200, center: [0, y_edge - 100])
+    outline = (let_block + front + sides + corners) & keep_front
+  }
+  plate = extrude(lid_plan, thick)
+
+  // Lip that drops inside the walls, so the lid can't slide
+  sketch lip_plan on xy(z0 + 0.5) {
+    ring_shape = rect(body.pocket_x - 2 * lip_gap, body.pocket_y - 2 * lip_gap, corner: 1.5) - rect(body.pocket_x - 2 * lip_gap - 4, body.pocket_y - 2 * lip_gap - 4)
+  }
+  lip = extrude(lip_plan, 4, down: true)
+
+  // Air slots like spreading radio waves, over the fan
+  let wave_y = -body.pocket_y / 2 + 4
+  let pitch = slot_wide + 3
+  let ring_at = formula(r, is: circle(r: r + slot_wide, center: [0, wave_y]) - circle(r: r, center: [0, wave_y]))
+  sketch wave_plan on xy(z0 + thick) {
+    waves = ring_at(12) + ring_at(12 + pitch) + ring_at(12 + 2 * pitch) + ring_at(12 + 3 * pitch) + ring_at(12 + 4 * pitch) + ring_at(12 + 5 * pitch)
+    field = rect(body.pocket_x - 12, body.pocket_y - 12, corner: 5)
+    spoke = rect(4, 200, center: [0, 100])
+    spokes = move(turn(spoke, 48 deg) + turn(spoke, -48 deg) + spoke, by: [0, wave_y])
+    openings = (waves & field) - spokes
+  }
+  air_slots = cut(wave_plan, depth: thick)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.top, at: [0, 0])
+}

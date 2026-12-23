@@ -1,0 +1,96 @@
+partdown 2
+part "Router body" {
+  material "PETG"
+  color "#9a9da1"
+  made by print(walls: 3, infill: 20)
+  or made by print, material "PLA", warning "PLA can soften near a hot metal case"
+
+  // rough: case size is from a shop listing, not measured
+  param case_long: length = 95 in 80..110 "Pi case, left to right"
+  param case_deep: length = 65 in 55..80 "Pi case, front to back"
+  param case_tall: length = 35 in 25..60 "Pi case, height"
+  param case_gap: length = 1 in 0.4..2 "Gap around the Pi case"
+  param stick_thick: length = 10.7 in 8..16 "Wi-Fi adapter thickness"
+  param stick_long: length = 82.2 in 60..90 "Wi-Fi adapter length, with its plug"
+  param stick_gap: length = 1 in 0.4..2 "Extra room for the adapter"
+  param air: length = 8 in 5..15 "Air space above the Pi case"
+  param wall: length = 3 in 2.4..4 "Wall and floor thickness"
+
+  let pocket_x = case_long + 2 * case_gap
+  let pocket_y = case_deep + 2 * case_gap
+  let bay = stick_thick + stick_gap
+  let divider = 2.4
+  let lift = 3
+  let long = pocket_x + 2 * wall
+  let y_front = -pocket_y / 2 - wall
+  let y_bay = pocket_y / 2 + divider
+  let y_back = y_bay + bay + wall
+  let deep = y_back - y_front
+  let y_mid = (y_back + y_front) / 2
+  let rim = wall + lift + case_tall + air
+  // why: a larger radius thins the corner posts, since the pocket inside is square
+  let corner = 5
+  let sx = long / 2 - corner
+  let sy = deep / 2 - corner
+
+  // Rounded block with upright reeds, to match the key tray and hide print layers
+  sketch body_plan on xy {
+    block = rect(long, deep, center: [0, y_mid], corner: corner)
+    reed = circle(d: 6)
+    front_back = repeat(reed, at: mirrored(row(from: [-sx, deep / 2 - 1], to: [sx, deep / 2 - 1], count: round(2 * sx / 5.2) + 1), across: x))
+    sides = repeat(reed, at: mirrored(row(from: [long / 2 - 1, -sy], to: [long / 2 - 1, sy], count: round(2 * sy / 5.2) + 1), across: y))
+    corners = repeat(reed, at: mirrored(ring(center: [sx, sy], d: 2 * corner - 2, count: 3, start: 22.5 deg, step: 22.5 deg), across: both))
+    reeds = move(front_back + sides + corners, by: [0, y_mid])
+    outline = block + reeds
+  }
+  body = extrude(body_plan, rim)
+
+  // The Pi, still in its metal case, drops in here
+  sketch pocket_plan on xy(rim) { pocket = rect(pocket_x, pocket_y, corner: 1.5) }
+  pocket = cut(pocket_plan, depth: rim - wall)
+
+  // Slot for the Wi-Fi adapter on its long edge. Both ends are open for its plug and antennas
+  sketch bay_plan on xy(rim) { slot_shape = rect(long + 20, bay, center: [0, y_bay + bay / 2]) }
+  adapter_bay = cut(bay_plan, depth: rim - wall)
+
+  // Lower back wall, so the antennas can swing
+  sketch back_view on yz { step = rect(40, 100, center: [y_bay + bay / 2 + 20, 31 + 50]) }
+  back_step = cut(back_view)
+
+  // why: these openings run up to the rim, so they print without supports
+  // Ethernet and USB on the right, power button and memory card on the left, power and HDMI in front
+  sketch window_plan on xy(rim) {
+    usb_end = rect(20, 56, center: [long / 2 + 5, 0])
+    card_end = rect(20, 52, center: [-long / 2 - 5, 0])
+    power_side = rect(56, 20, center: [-case_long / 2 + 34, y_front - 5])
+  }
+  port_windows = cut(window_plan, depth: rim - wall)
+
+  // Finger notch under the memory card
+  sketch notch_plan on xy(wall) { notch = slot(from: [-long / 2 - 20, 0], to: [-long / 2 + 14, 0], width: 34) }
+  card_notch = cut(notch_plan, depth: wall)
+
+  // Air comes in under the case too
+  sketch floor_vents on xy(wall) {
+    vents = repeat(slot(from: [0, -20], to: [0, 20], width: 5), at: row(from: [-10, 0], to: [34, 0], count: 5))
+  }
+  floor_openings = cut(floor_vents, depth: wall)
+
+  // Vents beside the HDMI sockets
+  sketch grille_view on xz(-y_front - wall - 1) {
+    vents = repeat(slot(from: [0, 12], to: [0, rim - 12], width: 4), at: row(from: [case_long / 2 - 25, 0], to: [case_long / 2 - 9, 0], count: 3))
+  }
+  front_vents = cut(grille_view, depth: 10, from: -10)
+
+  // Four pads hold the metal case off the floor
+  sketch pad_plan on xy(wall - 0.5) { pads = repeat(circle(d: 9), at: grid(center: [0, 0], count: [2, 2], step: [case_long - 14, case_deep - 11])) }
+  pads = extrude(pad_plan, lift + 0.5)
+
+  // Low ridge past the adapter's plug end, so a tug on the cable doesn't pull it out
+  // why: only on the right, so an antenna can point out of the left end
+  sketch ridge_plan on xy(wall - 0.5) { ridge = rect(2, bay + 1, center: [stick_long / 2 + 2, y_bay + bay / 2]) }
+  end_ridge = extrude(ridge_plan, 2)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}
