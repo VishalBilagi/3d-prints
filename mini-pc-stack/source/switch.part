@@ -4,12 +4,13 @@ part "TP-Link TL-SG108 switch" {
   material "1018 steel"
   color "#3d4a58"
   bought
-  // rough: 158 x 101 x 25 mm is from the maker. The weight is a guess, and the ports are read off a photo
+  // rough: 158 x 101 x 25 mm is from the maker. The weight is a guess, and the ports are read off a photo.
+  // The maker's guide puts the power socket on the back, on the right as seen from there
   mass 400 g
-  let z0 = bay.floor_thick + bay.switch_feet
-  let y0 = bay.switch_front
+  let z0 = 0
   let w = bay.switch_wide
   let d = bay.switch_deep
+  let y0 = -d / 2
   let h = bay.switch_tall
   sketch plan on xy(z0) { outline = rect(w, d, center: [0, y0 + d / 2], corner: 0.8) }
   case = extrude(plan, h)
@@ -32,5 +33,6 @@ part "TP-Link TL-SG108 switch" {
   color panel.floor "#c9ccce"
   color led.end "#3fd46b"
   color name.end "#e8eaec"
+  // why: turned around, so the ports face the cable space at the back
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

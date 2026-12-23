@@ -35,7 +35,7 @@ Both lines are optional. The site takes the title, description and notes from th
 | [Lego car racetrack stand](lego-racetrack-stand/) | 373 x 209 mm | No swap, curbs and wheel stops printed separately in red |
 | [F1 car display stand](f1-car-stand/) | 216 x 176 mm | No swap |
 | [F1 car display stand, version 2](f1-car-stand-v2/) | 209 x 142 mm | No swap |
-| [Mini PC, switch and Pi stack](mini-pc-stack/) | 170 x 136 mm | No swap, top tray printed separately in red |
+| [Mini PC, switch and Pi stack](mini-pc-stack/) | 170 x 206 mm | No swap, top tray and back panel printed separately in red |
 
 ## Swapping filament by hand
 

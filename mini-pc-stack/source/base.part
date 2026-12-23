@@ -12,9 +12,11 @@ part "Switch bay" {
   param switch_feet: length = 2 in 0..5 "Room for feet under the switch"
   param side_gap: length = 1 in 0.4..2 "Gap on each side of the switch"
   param air: length = 13 in 10..30 "Air gap between switch and mini PC"
+  // why: the switch has its power socket on the side away from its ports
+  param plug_room: length = 42 in 30..60 "Room in front for the switch's power plug"
   param wall: length = 5 in 4..7 "Wall thickness"
   param floor_thick: length = 4 in 3..6 "Floor thickness"
-  param deep: length = 136 in 134..160 "Tower, front to back"
+  param deep: length = 206 in 200..230 "Tower, front to back"
 
   let in_x = switch_wide / 2 + side_gap
   let out_x = in_x + wall
@@ -22,38 +24,57 @@ part "Switch bay" {
   let corner = 10
   let rim = floor_thick + switch_feet + switch_tall + air
 
-  // Every tier has the same slots and the same tongues, so the lines run on and any tier can be turned around
+  let switch_front = -out_y + wall + plug_room
+  let switch_back = switch_front + switch_deep
+
+  // The back panel slides down in grooves, just inside the back edge
+  let panel_thick = 3
+  let groove = panel_thick + 0.6
+  let groove_back = out_y - 3.2
+  let groove_front = groove_back - groove
+  let groove_x = in_x + 0.3
+  let lip_x = in_x - 3
+  // why: thicker beside the cable space, which has no floor to stiffen it one tier up
+  let lip_front = switch_back + 6
+
+  // Slots and tongues are the same on every tier, so the lines run on
   let step = 9
   let slim = 5
-  let first_slot = -5.5 * step
+  let first_slot = -out_y + 23.5
+  let slot_count = 13
   let tongue_long = 24
   let tongue_wide = 2.4
   let tongue_tall = 3.4
   // why: a little inside the middle of the wall, so the pocket above keeps a solid outer skin
   let tongue_x = out_x - wall / 2 - 0.4
-  let tongue_at = [[-tongue_x, -38], [tongue_x, -38], [-tongue_x, 38], [tongue_x, 38]]
+  let tongue_at = [[-tongue_x, -60], [tongue_x, -60], [-tongue_x, 60], [tongue_x, 60]]
 
   // Floor
-  sketch floor_plan on xy { outline = rect(2 * out_x, deep, corner: corner) }
+  sketch floor_plan on xy(0) { outline = rect(2 * out_x, deep, corner: [corner, corner, 3, 3]) }
   plate = extrude(floor_plan, floor_thick)
 
-  // Two side walls, open at the front and the back
-  sketch wall_plan on xy(floor_thick - 1) { walls = round(rect(2 * out_x, deep, corner: corner) - rect(2 * in_x, deep + 20), 2) }
+  // Side walls and a closed front, open at the back
+  sketch wall_plan on xy(floor_thick - 1) {
+    inside = rect(2 * in_x, lip_front + out_y - wall, center: [0, (lip_front - out_y + wall) / 2], corner: [corner - wall, corner - wall, 0.01, 0.01])
+    doorway = rect(2 * lip_x, 80, center: [0, lip_front + 39])
+    walls = rect(2 * out_x, deep, corner: [corner, corner, 3, 3]) - inside - doorway
+  }
   sides = extrude(wall_plan, rim - floor_thick + 1)
 
-  // Low stops at the corners keep the switch from sliding, below its ports
-  let front_stop = -out_y + 1
-  let switch_front = front_stop + 2.4 + 0.5
-  let switch_back = switch_front + switch_deep
-  sketch stop_plan on xy(floor_thick - 1) {
-    inside = offset(rect(2 * out_x, deep, corner: corner), -1)
-    bars = repeat(rect(19.5, 2.4), at: [[-in_x + 7.25, front_stop + 1.2], [in_x - 7.25, front_stop + 1.2], [-in_x + 7.25, switch_back + 1.7], [in_x - 7.25, switch_back + 1.7]])
-    stops = bars & inside
+  // Cable comb: every cable leaves through its own V, which grips it
+  let comb_step = 11.5
+  let comb_count = 10
+  let comb_wide = comb_step * comb_count + 3.5
+  let comb_tall = 21
+  let comb_back = groove_front - 0.5
+  sketch comb_view on xz(-comb_back) {
+    block = rect(comb_wide, comb_tall + 1, center: [0, floor_thick - 1 + (comb_tall + 1) / 2])
+    vees = repeat(polygon([[-1.5, 7], [1.5, 7], [4, floor_thick + comb_tall], [4, 40], [-4, 40], [-4, floor_thick + comb_tall]]), at: row(from: [-comb_step * (comb_count - 1) / 2, 0], to: [comb_step * (comb_count - 1) / 2, 0], count: comb_count))
+    comb = block - vees
   }
-  stops = extrude(stop_plan, 5.5)
+  comb = extrude(comb_view, 5)
 
   // Soft shadow line between tiers
-  rim_edge = chamfer(edges(sides.top, sides.sides), 0.5)
   foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.5)
 
   // Tongues that the next tier drops onto
@@ -61,19 +82,31 @@ part "Switch bay" {
   tongues = extrude(tongue_plan, tongue_tall + 1)
   tongue_tips = chamfer(edges(tongues.top, tongues.sides), 0.6)
 
-  // Slim side slots. The last one is wide enough for the power plug
+  // Grooves for the back panel
+  sketch groove_plan on xy(rim + 1) { grooves = rect(2 * groove_x, groove, center: [0, (groove_front + groove_back) / 2]) }
+  grooves = cut(groove_plan, depth: rim + 1 - floor_thick)
+
+  // Slim slots in the sides and the front. The back third is solid, to hide the cables
   let slot_low = floor_thick + 5.5
   let slot_high = rim - 7
-  sketch side_view on yz(out_x + 1) {
-    slots = repeat(slot(from: [0, slot_low + slim / 2], to: [0, slot_high - slim / 2], width: slim), at: row(from: [first_slot, 0], to: [first_slot + 9 * step, 0], count: 10))
-    cable_slot = slot(from: [5 * step, slot_low + 7], to: [5 * step, slot_high - 7], width: 14)
-  }
+  sketch side_view on yz(out_x + 1) { slots = repeat(slot(from: [0, slot_low + slim / 2], to: [0, slot_high - slim / 2], width: slim), at: row(from: [first_slot, 0], to: [first_slot + (slot_count - 1) * step, 0], count: slot_count)) }
   side_slots = cut(side_view, depth: 2 * out_x + 2)
+  sketch front_view on xz(out_y + 1) { slots = repeat(slot(from: [0, slot_low + slim / 2], to: [0, slot_high - slim / 2], width: slim), at: row(from: [-7 * step, 0], to: [7 * step, 0], count: 15)) }
+  front_slots = cut(front_view, depth: wall + 2)
 
   // Slots in the floor save filament
-  sketch floor_slots on xy(floor_thick) { slots = repeat(slot(from: [-21, 0], to: [21, 0], width: slim), at: grid(center: [0, 0], count: [2, 9], step: [52, step])) }
+  sketch floor_slots on xy(floor_thick) { slots = repeat(slot(from: [-21, 0], to: [21, 0], width: slim), at: grid(center: [0, (switch_front + switch_back) / 2], count: [2, 9], step: [52, step])) }
   floor_vents = cut(floor_slots, depth: floor_thick)
 
+  // Low stops at the corners keep the switch from sliding. Its ports face the back
+  sketch front_stop_plan on xy(floor_thick - 1) { bars = repeat(rect(14, 2.4), at: [[-in_x + 6.5, switch_front - 1.7], [in_x - 6.5, switch_front - 1.7]]) }
+  front_stops = extrude(front_stop_plan, 9.5)
+  sketch back_stop_plan on xy(floor_thick - 1) { bars = repeat(rect(18, 2.4), at: [[-in_x + 8.5, switch_back + 1.7], [in_x - 8.5, switch_back + 1.7]]) }
+  back_stops = extrude(back_stop_plan, 5.5)
+
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // why: the switch is turned around, so its ports face the back
+  frame switch_seat = place(origin: [0, (switch_front + switch_back) / 2, floor_thick + switch_feet], z: [0, 0, 1], x: [-1, 0, 0])
+  frame panel_seat = place(origin: [0, (groove_front + groove_back - panel_thick) / 2, floor_thick], z: [0, 0, 1], x: [-1, 0, 0])
   frame print_bed = place(plate.bottom, at: [0, 0])
 }

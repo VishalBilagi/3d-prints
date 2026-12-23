@@ -16,7 +16,16 @@ part "Pi tray" {
   let z0 = middle.rim
   let top_z = z0 + thick
 
-  sketch tray_plan on xy(z0) { outline = rect(2 * tower.out_x, tower.deep, corner: tower.corner) }
+  // The router's cables drop straight into the cable space through two notches, open at the back
+  param usb_x: length = 59.7 in 40..70 "Notch for the Pi's power cable, right of center by"
+  param lan_x: length = 70 in 55..72 "Notch for the Pi's network cable, left of center by"
+  let notch_wide = 11
+  let notch_front = body.out_y + 11
+  sketch tray_plan on xy(z0) {
+    panel_gap = rect(2 * tower.groove_x, 20, center: [0, tower.groove_front + 10])
+    notches = repeat(slot(from: [0, notch_front + notch_wide / 2], to: [0, tower.out_y + 10], width: notch_wide), at: [[usb_x, 0], [-lan_x, 0]])
+    outline = rect(2 * tower.out_x, tower.deep, corner: [tower.corner, tower.corner, 3, 3]) - panel_gap - notches
+  }
   plate = extrude(tray_plan, thick)
   top_edge = chamfer(edges(plate.top, plate.sides), 1.4)
   foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.5)

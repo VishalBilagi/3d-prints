@@ -1,0 +1,22 @@
+partdown 2
+part "USB cable" {
+  use tower = part("base.part")
+  use middle = part("middle.part")
+  material "ABS"
+  color "#c9ccd0"
+  bought
+  mass 30 g
+  // rough: a USB plug, 30 mm long outside the socket
+  let v = formula(n, is: (n - 4.5) * tower.comb_step)
+  let away = tower.out_y + 45
+  let z0 = middle.floor_top + middle.pc_feet
+  let y0 = middle.pc_back
+  let usb_x = -44.6
+  let usb_z = z0 + 14.2 + 3.6
+  sketch usb_plug_view on xz(-y0 + 7) { plug = rect(12, 4.5, center: [usb_x, usb_z]) }
+  usb_plug = extrude(usb_plug_view, 9, down: true)
+  sketch usb_boot_view on xz(-y0 - 0.5) { boot = rect(15.5, 7.5, center: [usb_x, usb_z], corner: 2.5) }
+  usb_boot = extrude(usb_boot_view, 29.5, down: true)
+  usb_cable = tube(along: [[usb_x, y0 + 26, usb_z], [usb_x, 76, usb_z], [v(3), 74, 15.5], [v(3), away, 15.5], [v(3) + 4, away + 40, 3], [v(3) + 20, away + 130, 3]], d: 4.5, bend: 12)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

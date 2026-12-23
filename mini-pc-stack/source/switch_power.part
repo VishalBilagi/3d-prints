@@ -1,0 +1,23 @@
+partdown 2
+part "Power cable, switch" {
+  use tower = part("base.part")
+  material "ABS"
+  color "#1f2124"
+  bought
+  mass 15 g
+  // rough: a straight round plug, 28 mm long outside the socket. The lead runs back over the top of the switch
+  let v = formula(n, is: (n - 4.5) * tower.comb_step)
+  let away = tower.out_y + 45
+  let desk = 3
+  let sw_x = 59
+  let sw_z = tower.floor_thick + tower.switch_feet + 12.5
+  let sw_y = tower.switch_front
+  let over_z = tower.rim - 6
+  sketch sw_plug_view on xz(-sw_y - 6) { plug = circle(d: 5.5, center: [sw_x, sw_z]) }
+  sw_plug = extrude(sw_plug_view, 8)
+  sketch sw_boot_view on xz(-sw_y + 0.5) { boot = circle(d: 9.5, center: [sw_x, sw_z]) }
+  sw_boot = extrude(sw_boot_view, 28)
+  let turn_y = -tower.out_y + tower.wall + 3
+  sw_lead = tube(along: [[sw_x, sw_y - 26, sw_z], [sw_x, turn_y, sw_z], [70, turn_y, over_z], [70, 62, over_z], [v(9), 80, 13.5], [v(9), away, 13.5], [v(9) + 4, away + 40, desk], [v(9) + 40, away + 130, desk]], d: 3.5, bend: 6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

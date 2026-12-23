@@ -1,0 +1,27 @@
+partdown 2
+part "Network cable, Pi to switch" {
+  use tower = part("base.part")
+  use tray = part("tray.part")
+  material "ABS"
+  color "#3f7fbf"
+  bought
+  mass 14 g
+  // rough: a common patch cable. Each plug with its boot reaches 25 mm out of the socket. The plug at the Pi is part of the router
+  param d: length = 5.5 in 3..7 "Network cable, thickness"
+  param bend: length = 14 in 10..30 "Network cable, tightest bend"
+  param reach: length = 25 in 15..40 "Plug and boot, outside the socket"
+
+  let port_z = tower.floor_thick + tower.switch_feet + 14.4
+  let port_y = tower.switch_back
+  let turn_y = tower.groove_front - d / 2 - 1.5
+  let far_x = -49.5
+  let pi_x = -tray.lan_x
+  let pi_z = tray.top_z + 18.5
+
+  pi_cable = tube(along: [[-45.2, 17.8, pi_z], [pi_x, 17.8, pi_z], [pi_x, 64, pi_z], [pi_x, 64, 96], [pi_x + 1, turn_y - 3, 58], [far_x, turn_y, port_z], [far_x, port_y + reach - 4, port_z]], d: d, bend: bend)
+  sketch far_plug_view on xz(-port_y + 8) { plug = rect(11.4, 8, center: [far_x, port_z]) }
+  far_plug = extrude(far_plug_view, 8 + 11, down: true)
+  sketch far_boot_view on xz(-port_y - 10) { boot = rect(10.5, 8.5, center: [far_x, port_z], corner: 2.5) }
+  far_boot = extrude(far_boot_view, reach - 10, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,22 @@
+partdown 2
+part "Power cable, mini PC" {
+  use tower = part("base.part")
+  use middle = part("middle.part")
+  material "ABS"
+  color "#1f2124"
+  bought
+  mass 25 g
+  // rough: a straight round plug, 30 mm long outside the socket
+  let v = formula(n, is: (n - 4.5) * tower.comb_step)
+  let away = tower.out_y + 45
+  let desk = 3
+  let pc_x = 46.6
+  let pc_z = middle.floor_top + middle.pc_feet + 16
+  let pc_y = middle.pc_back
+  sketch pc_plug_view on xz(-pc_y + 6) { plug = circle(d: 5.5, center: [pc_x, pc_z]) }
+  pc_plug = extrude(pc_plug_view, 8, down: true)
+  sketch pc_boot_view on xz(-pc_y - 0.5) { boot = circle(d: 10.5, center: [pc_x, pc_z]) }
+  pc_boot = extrude(pc_boot_view, 29.5, down: true)
+  pc_lead = tube(along: [[pc_x, pc_y + 26, pc_z], [pc_x, 79, pc_z], [v(7), 77, 16.5], [v(7), away, 16.5], [v(7) + 4, away + 40, desk], [v(7) + 30, away + 130, desk]], d: 5, bend: 14)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
