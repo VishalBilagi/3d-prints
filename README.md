@@ -29,7 +29,7 @@ Both lines are optional. The site takes the title, description and notes from th
 
 | Print | Size | Swap to red at |
 |---|---|---|
-| [Key and wallet tray](key-organizer/) | 183 x 149 mm | No swap |
+| [Key and wallet tray](key-organizer/) | 208 x 160 mm | No swap |
 | [Sit-down headset stand](headset-stand/) | 120 x 136 mm | No swap |
 | [Raspberry Pi 5 router enclosure](pi-router/) | 107 x 116 mm | No swap, lid printed separately in red |
 
