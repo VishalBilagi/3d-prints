@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
 const PLATE = 256 // mm, the Bambu Lab A1's build plate
 const DEFAULT_COLOR = '#9a9da1'
+export const SWAY = 0.6 // radians that a model on show turns to each side
 
 const loaders = {
   stl: async () => new (await import('three/addons/loaders/STLLoader.js')).STLLoader(),
@@ -13,7 +14,7 @@ const loaders = {
 /** A material that changes color at set heights, like a filament swap. */
 function filamentMaterial(colors) {
   const [base, ...swaps] = colors.length ? colors : [{ color: DEFAULT_COLOR }]
-  const material = new THREE.MeshStandardMaterial({ color: base.color, roughness: 0.62, side: THREE.DoubleSide })
+  const material = new THREE.MeshStandardMaterial({ color: base.color, roughness: 0.48, side: THREE.DoubleSide })
   if (!swaps.length) return material
   material.customProgramCacheKey = () => `swaps-${swaps.length}`
   material.onBeforeCompile = (shader) => {
@@ -78,20 +79,23 @@ export class Viewer {
     this.camera.up.set(0, 0, 1)
     this.target = new THREE.Vector3()
 
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#c9b48a', 2.1))
-    this.sun = new THREE.DirectionalLight('#ffffff', 2.2)
+    this.scene.add(new THREE.HemisphereLight('#ffffff', '#4a4d55', 1.7))
+    this.sun = new THREE.DirectionalLight('#ffffff', 2.8)
     this.sun.castShadow = true
     this.sun.shadow.mapSize.set(2048, 2048)
     this.sun.shadow.normalBias = 0.15
-    this.scene.add(this.sun, this.sun.target)
+    const rim = new THREE.DirectionalLight('#ffb3a8', 1.6)
+    rim.position.set(1, 1.2, 0.35)
+    this.scene.add(this.sun, this.sun.target, rim)
 
     const lines = []
     for (let at = 0; at <= PLATE / 2; at += 10) {
       for (const p of new Set([at, -at])) lines.push(p, -PLATE / 2, 0, p, PLATE / 2, 0, -PLATE / 2, p, 0, PLATE / 2, p, 0)
     }
     const grid = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lines, 3))
-    this.scene.add(new THREE.LineSegments(grid, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.3 })))
-    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.28 }))
+    this.grid = new THREE.LineSegments(grid, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.09 }))
+    this.scene.add(this.grid)
+    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.55 }))
     this.floor.position.z = -0.05
     this.floor.receiveShadow = true
     this.scene.add(this.floor)
@@ -116,6 +120,7 @@ export class Viewer {
     this.model = model
     if (!model) return this.render()
     this.scene.add(model.object)
+    this.angle = 0
 
     const reach = model.size.length() / 2
     this.sun.position.set(-reach * 1.2, -reach * 0.8, reach * 3)
@@ -124,11 +129,19 @@ export class Viewer {
     this.frame()
   }
 
+  /** Turns the model and its plate, as if on a turntable. */
+  turn(angle) {
+    if (!this.model) return
+    this.angle = angle
+    this.model.object.rotation.z = this.grid.rotation.z = angle
+    this.frame()
+  }
+
   /** Puts the camera where the whole model just fits. */
   frame() {
     if (!this.model) return
     const { size } = this.model
-    const direction = new THREE.Vector3(0.32, -0.85, 1.05).normalize()
+    const direction = new THREE.Vector3(0, -1, 0.95).normalize()
     this.target.set(0, 0, size.z / 2)
     this.camera.position.copy(this.target).add(direction)
     this.camera.lookAt(this.target)
@@ -138,8 +151,11 @@ export class Viewer {
     const tanY = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * 0.86
     const tanX = tanY * this.camera.aspect
     let distance = 0
-    for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) {
-      const corner = new THREE.Vector3(x * size.x, y * size.y, z * size.z).applyQuaternion(toCamera)
+    // Models on show keep one distance through the whole sway, so they don't pulse.
+    const angles = this.controls ? [0] : [-SWAY, -SWAY / 2, 0, SWAY / 2, SWAY, this.angle]
+    const up = new THREE.Vector3(0, 0, 1)
+    for (const angle of angles) for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) {
+      const corner = new THREE.Vector3(x * size.x, y * size.y, z * size.z).applyAxisAngle(up, angle).applyQuaternion(toCamera)
       distance = Math.max(distance, corner.z + Math.abs(corner.x) / tanX, corner.z + Math.abs(corner.y) / tanY)
     }
     this.camera.position.copy(this.target).addScaledVector(direction, distance)

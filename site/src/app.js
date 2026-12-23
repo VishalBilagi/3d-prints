@@ -1,4 +1,4 @@
-import { Viewer, disposeModel, loadModel } from './viewer.js'
+import { SWAY, Viewer, disposeModel, loadModel } from './viewer.js'
 
 const $ = (id) => document.getElementById(id)
 const el = (tag, props = {}, ...children) => {
@@ -7,58 +7,150 @@ const el = (tag, props = {}, ...children) => {
   return node
 }
 const byName = (a, b) => a.title.localeCompare(b.title, undefined, { numeric: true })
+const newest = (a, b) => Date.parse(b.added || 0) - Date.parse(a.added || 0) || byName(a, b)
 const mm = (n) => String(Math.round(n * 10) / 10)
 const sizeText = ({ x, y, z }) => `${mm(x)} × ${mm(y)} × ${mm(z)} mm`
 
 let prints = []
 const chosen = new Set()
 
-/* ---- Pictures in the grid ----
-   Phones allow only a few 3D canvases at once, so one viewer draws every card
-   and the result is copied into an ordinary canvas. */
+/* ---- Models on show ----
+   Phones allow only a few 3D canvases at once, so one hidden viewer draws every
+   card in turn and copies the result into the card's own ordinary canvas. The
+   large model at the top has a viewer to itself. */
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+const CARD = { width: 720, height: 540 }
+const KEEP = 12 // models held in memory for the cards
+
 let painter
-const pictures = new Map() // print id -> Promise<{ canvas, size }>
+const models = new Map() // print id -> Promise of its model, least recently used first
 let queue = Promise.resolve()
 
-function picture(print) {
-  if (!pictures.has(print.id)) {
-    const job = queue.then(async () => {
-      const model = await loadModel(print.files[0], print.colors)
-      painter ??= new Viewer()
-      painter.resize(960, 720, 1)
-      painter.show(model)
-      const canvas = el('canvas', { width: 960, height: 720 })
-      canvas.getContext('2d').drawImage(painter.canvas, 0, 0)
-      painter.show(null)
-      disposeModel(model)
-      return { canvas, size: model.size }
-    })
+function cardModel(print) {
+  let job = models.get(print.id)
+  if (job) models.delete(print.id)
+  else {
+    job = queue.then(() => loadModel(print.files[0], print.colors))
     queue = job.catch(() => {})
-    pictures.set(print.id, job)
   }
-  return pictures.get(print.id)
+  models.set(print.id, job)
+  for (const [id, old] of models) {
+    if (models.size <= KEEP) break
+    if ([...onScreen].some((card) => card.dataset.id === id)) continue
+    models.delete(id)
+    old.then(disposeModel, () => {})
+  }
+  return job
 }
 
-const seen = new IntersectionObserver((entries) => {
-  for (const { isIntersecting, target } of entries) {
-    if (!isIntersecting) continue
-    seen.unobserve(target)
-    paintCard(target)
+function paint(card, time) {
+  if (!painter) {
+    painter = new Viewer()
+    painter.resize(CARD.width, CARD.height, 1)
   }
-}, { rootMargin: '300px' })
+  if (painter.model !== card.model) painter.show(card.model)
+  painter.turn(still.matches ? -0.3 : Math.sin(time / 2600 + card.phase) * SWAY)
+  const context = card.querySelector('canvas').getContext('2d')
+  context.clearRect(0, 0, CARD.width, CARD.height)
+  context.drawImage(painter.canvas, 0, 0)
+}
 
-async function paintCard(card) {
+const onScreen = new Set()
+const watcher = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (isIntersecting) {
+      onScreen.add(target)
+      if (!target.model) wake(target)
+    } else {
+      onScreen.delete(target)
+      target.model = null // its last picture stays; the model may be dropped
+    }
+  }
+}, { rootMargin: '200px' })
+
+async function wake(card) {
   const wait = card.querySelector('.wait')
   try {
-    const { canvas, size } = await picture(prints.find((p) => p.id === card.dataset.id))
-    const copy = el('canvas', { width: canvas.width, height: canvas.height })
-    copy.getContext('2d').drawImage(canvas, 0, 0)
-    wait.replaceWith(copy)
-    card.querySelector('.size').textContent = sizeText(size)
+    const model = await cardModel(prints.find((p) => p.id === card.dataset.id))
+    if (!onScreen.has(card)) return
+    card.model = model
+    card.querySelector('.size').textContent = sizeText(model.size)
+    paint(card, performance.now())
+    wait.textContent = ''
   } catch (error) {
     console.error(error)
     wait.textContent = 'This model could not be drawn.'
   }
+}
+
+const hero = { index: 0, angle: 0, dragged: false, visible: true, request: 0 }
+
+async function feature(index) {
+  const mine = ++hero.request
+  const list = [...prints].sort(newest)
+  const print = list[hero.index = (index + list.length) % list.length]
+  $('hero-title').textContent = print.title
+  $('hero-size').textContent = '\u00a0'
+  $('hero-open').href = `#${print.id}`
+  $('steps').hidden = list.length < 2
+  $('hero-status').textContent = hero.viewer?.model ? '' : 'Loading model…'
+  try {
+    if (!hero.viewer) {
+      hero.viewer = new Viewer()
+      $('hero').prepend(hero.viewer.canvas)
+      new ResizeObserver(sizeHero).observe($('hero'))
+      new IntersectionObserver(([entry]) => { hero.visible = entry.isIntersecting }).observe($('hero'))
+      turnByHand(hero.viewer.canvas)
+    }
+    const model = await loadModel(print.files[0], print.colors)
+    if (mine !== hero.request) return disposeModel(model)
+    const old = hero.viewer.model
+    sizeHero()
+    hero.viewer.show(model)
+    if (old) disposeModel(old)
+    Object.assign(hero, { dragged: false, start: performance.now(), angle: still.matches ? -0.3 : 0 })
+    hero.viewer.turn(hero.angle)
+    $('hero-size').textContent = sizeText(model.size)
+    $('hero-status').textContent = ''
+  } catch (error) {
+    if (mine !== hero.request) return
+    console.error(error)
+    $('hero-status').textContent = 'This model could not be drawn.'
+  }
+}
+
+function sizeHero() {
+  hero.viewer.resize($('hero').clientWidth, $('hero').clientHeight)
+  hero.viewer.turn(hero.angle)
+}
+
+// Sideways drags turn the model; up and down still scrolls the page.
+function turnByHand(canvas) {
+  let last = null
+  canvas.addEventListener('pointerdown', (e) => {
+    last = e.clientX
+    canvas.setPointerCapture(e.pointerId)
+  })
+  canvas.addEventListener('pointermove', (e) => {
+    if (last === null) return
+    hero.dragged = true
+    hero.angle += (e.clientX - last) * 0.01
+    last = e.clientX
+    hero.viewer.turn(hero.angle)
+  })
+  for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { last = null })
+}
+
+let lastFrame = 0
+function animate(time) {
+  requestAnimationFrame(animate)
+  if (still.matches || $('detail').open || time - lastFrame < 30) return
+  lastFrame = time
+  if (hero.visible && hero.viewer?.model && !hero.dragged) {
+    hero.angle = Math.sin((time - hero.start) / 2600) * SWAY
+    hero.viewer.turn(hero.angle)
+  }
+  for (const card of onScreen) if (card.model) paint(card, time)
 }
 
 /* ---- List, search and tags ---- */
@@ -68,17 +160,18 @@ function matching() {
     const text = [p.title, p.summary, p.notes.replace(/<[^>]+>/g, ' '), ...p.tags, ...p.colors.map((c) => c.name)].join(' ').toLowerCase()
     return [...chosen].every((tag) => p.tags.includes(tag)) && words.every((w) => text.includes(w))
   })
-  return sorted.sort($('sort').value === 'name' ? byName : (a, b) => Date.parse(b.added || 0) - Date.parse(a.added || 0) || byName(a, b))
+  return sorted.sort($('sort').value === 'name' ? byName : newest)
 }
 
 function card(print) {
   const node = el('a', { className: 'card', href: `#${print.id}` },
-    el('div', { className: 'stage' }, el('span', { className: 'wait', textContent: 'Loading model…' })),
+    el('div', { className: 'stage' }, el('canvas', CARD), el('span', { className: 'wait', textContent: 'Loading model…' })),
     el('h3', { textContent: print.title }),
     el('p', { className: 'size', textContent: '\u00a0' }),
     el('p', { textContent: print.tags.join(', ') }))
   node.dataset.id = print.id
-  seen.observe(node)
+  node.phase = prints.indexOf(print) * 1.3 + 0.8
+  watcher.observe(node)
   return node
 }
 const grid = (list) => el('div', { className: 'grid' }, ...list.map(card))
@@ -94,6 +187,8 @@ function tagButton(tag, count) {
 }
 
 function draw() {
+  watcher.disconnect()
+  onScreen.clear()
   const list = matching()
   const tags = [...new Set(prints.flatMap((p) => p.tags))].sort()
   const focused = document.activeElement?.closest?.('#tags .tag')?.dataset.tag
@@ -214,6 +309,9 @@ function close() {
 }
 
 $('list').addEventListener('click', (e) => { if (e.target.closest('.card')) openedFromList = true })
+$('hero-open').addEventListener('click', () => { openedFromList = true })
+$('prev').onclick = () => feature(hero.index - 1)
+$('next').onclick = () => feature(hero.index + 1)
 $('close').onclick = close
 $('reset').onclick = () => viewer?.frame()
 $('detail').addEventListener('cancel', (e) => { e.preventDefault(); close() })
@@ -244,12 +342,14 @@ for (const id of ['sort', 'group']) $(id).addEventListener('change', () => { sav
 addEventListener('hashchange', route)
 
 try {
-  const response = await fetch('prints.json')
+  const response = await fetch('prints.json', { cache: 'no-cache' })
   if (!response.ok) throw new Error(`prints.json: HTTP ${response.status}`)
   prints = await response.json()
   restore()
   draw()
   route()
+  if (prints.length) feature(0)
+  requestAnimationFrame(animate)
 } catch (error) {
   console.error(error)
   $('count').textContent = 'The list of prints could not be loaded. Try reloading the page.'

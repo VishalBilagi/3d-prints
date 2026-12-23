@@ -1,6 +1,7 @@
 // Builds the gallery into _site/. Every folder in the repo that holds a model
 // file becomes one print, so adding a print needs no change here.
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -136,18 +137,22 @@ function build({ root, out }) {
     splitting: true,
     minify: true,
     format: 'esm',
-    target: 'es2022',
+    target: ['safari15.4', 'chrome100', 'firefox100'],
     legalComments: 'eof',
     logLevel: 'warning',
   })
-  fs.mkdirSync(path.join(out, 'fonts'))
-  for (const weight of [400, 600]) {
-    fs.copyFileSync(
-      path.join(SITE, `node_modules/@fontsource/barlow/files/barlow-latin-${weight}-normal.woff2`),
-      path.join(out, 'fonts', `barlow-${weight}.woff2`),
-    )
+  // A content hash in the links stops browsers mixing an old file with a new page.
+  const index = path.join(out, 'index.html')
+  let html = fs.readFileSync(index, 'utf8')
+  for (const name of ['app.js', 'style.css']) {
+    const hash = createHash('sha256').update(fs.readFileSync(path.join(out, name))).digest('hex').slice(0, 10)
+    html = html.replace(`"${name}"`, `"${name}?v=${hash}"`)
   }
-  fs.copyFileSync(path.join(SITE, 'node_modules/@fontsource/barlow/LICENSE'), path.join(out, 'fonts/LICENSE.txt'))
+  fs.writeFileSync(index, html)
+  fs.mkdirSync(path.join(out, 'fonts'))
+  const font = path.join(SITE, 'node_modules/@fontsource-variable/archivo')
+  fs.copyFileSync(path.join(font, 'files/archivo-latin-standard-normal.woff2'), path.join(out, 'fonts/archivo.woff2'))
+  fs.copyFileSync(path.join(font, 'LICENSE'), path.join(out, 'fonts/LICENSE.txt'))
 
   fs.writeFileSync(path.join(out, 'prints.json'), JSON.stringify(prints, null, 1))
   for (const p of prints) console.log(`${p.folder}: ${p.files.length} model(s), tags: ${p.tags.join(', ') || 'none'}`)

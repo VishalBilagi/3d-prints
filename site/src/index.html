@@ -4,20 +4,30 @@
 <meta charset="utf-8">
 <title>3D prints</title>
 <meta name="description" content="3D printable models to turn around, filter by tag and download.">
+<meta name="theme-color" content="#111214">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<header id="hero" class="stage">
+  <p class="wait" id="hero-status" role="status">Loading model…</p>
   <h1>3D prints</h1>
+  <div class="feature">
+    <div><h2 id="hero-title"></h2><p id="hero-size"></p></div>
+    <a id="hero-open" class="button">Open model</a>
+    <div class="steps" id="steps">
+      <button type="button" id="prev" aria-label="Previous print"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" id="next" aria-label="Next print"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
   <div class="tools">
     <input id="search" type="search" placeholder="Search prints" aria-label="Search prints" autocomplete="off">
     <label>Sort <select id="sort"><option value="newest">Newest</option><option value="name">Name</option></select></label>
     <label class="check"><input id="group" type="checkbox"> Group by tag</label>
   </div>
   <div id="tags" role="group" aria-label="Filter by tag"></div>
-</header>
-<main>
   <p id="count" role="status">Loading prints…</p>
   <div id="list"></div>
 </main>
@@ -34,7 +44,7 @@
     <p id="detail-summary"></p>
     <div id="files" role="group" aria-label="Model files"></div>
     <dl><div><dt>Size</dt><dd id="size"></dd></div><div id="filament-row"><dt>Filament</dt><dd id="filament"></dd></div></dl>
-    <div class="actions"><a id="download" download>Download model</a><a id="source">View on GitHub</a></div>
+    <div class="actions"><a id="download" class="button" download>Download model</a><a id="source">View on GitHub</a></div>
     <div id="detail-tags" class="tag-list"></div>
     <div id="notes"></div>
   </div>
