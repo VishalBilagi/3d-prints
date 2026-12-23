@@ -1,0 +1,42 @@
+partdown 2
+part "Car stand-in, wings and floor" {
+  // rough: goes with the stand-in body. Where the wheels sit is a guess.
+  material "ABS"
+  color "#2a2b2e"
+  mass 80 g
+  bought
+
+  let front_x = 70
+  let rear_x = -70
+  let wheel_r = 23.5
+  sketch floor_plan on xy(7) { outline = polygon([[60, -20], [60, 20], [30, 30], [-60, 34], [-96, 24], [-96, -24], [-60, -34], [30, -30]], corner: 1) }
+  under_floor = extrude(floor_plan, 4.8)
+  sketch front_wing_plan on xy(8) { outline = polygon([[115, -20], [115, 20], [109, 59], [99, 59], [101, 8], [101, -8], [99, -59], [109, -59]], corner: 1) }
+  front_wing = extrude(front_wing_plan, 3.2)
+  sketch ends_view on xz(-59) { outline = polygon([[97, 8], [111, 8], [109, 20], [97, 20]], corner: 1) }
+  left_end = extrude(ends_view, 3)
+  right_end = mirror(left_end, across: xz)
+
+  // Axles for the four wheels
+  sketch axle_view on xz { outline = circle(d: 6, center: [front_x, wheel_r]) + circle(d: 6, center: [rear_x, wheel_r]) }
+  axles = extrude(axle_view, 104, both: true)
+  frame hub_fl = place(origin: [front_x, 49, wheel_r], z: [0, 1, 0], x: [1, 0, 0])
+  frame hub_rl = place(origin: [rear_x, 49, wheel_r], z: [0, 1, 0], x: [1, 0, 0])
+  frame hub_fr = place(origin: [front_x, -49, wheel_r], z: [0, 1, 0], x: [1, 0, 0])
+  frame hub_rr = place(origin: [rear_x, -49, wheel_r], z: [0, 1, 0], x: [1, 0, 0])
+
+  // Rear wing
+  sketch wing_view on xz { outline = polygon([[-115, 50], [-114, 55], [-96, 52], [-96, 48.8]], corner: 0.8) }
+  rear_wing = extrude(wing_view, 92, both: true)
+  sketch plate_view on xz(-46) { outline = polygon([[-115, 26], [-94, 26], [-92, 56], [-115, 60]], corner: 2) }
+  left_plate = extrude(plate_view, 3)
+  right_plate = mirror(left_plate, across: xz)
+  sketch pylon_view on xz { outline = polygon([[-96, 8], [-90, 8], [-100, 52], [-108, 52]]) }
+  pylon = extrude(pylon_view, 6, both: true)
+
+  // Halo over the cockpit, seat and wheel
+  halo = tube(along: spline([[-14, 15, 33.5], [2, 15, 41], [20, 9, 44], [28, 0, 44], [20, -9, 44], [2, -15, 41], [-14, -15, 33.5]]), d: 4.4)
+  halo_post = tube(along: [[28, 0, 44], [34, 0, 34.5]], d: 4)
+
+  frame ground = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

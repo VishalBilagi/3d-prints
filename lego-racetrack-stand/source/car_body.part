@@ -1,0 +1,34 @@
+partdown 2
+part "Car stand-in, body" {
+  // rough: the real Lego set is unknown. This is a plain brick-built racer of 230 x 120 mm, only to show the size.
+  material "ABS"
+  color "#f0b400"
+  mass 420 g
+  bought
+
+  let stud = 4.8
+  sketch tub_side on xz {
+    outline = polygon([[-88, 13], [104, 13], [104, 18], [58, 24], [46, 32], [20, 32], [14, 26], [-14, 26], [-18, 50], [-40, 50], [-88, 30]], corner: [0, 1, 1, 2, 2, 1, 1, 1, 3, 3, 1])
+  }
+  tub = extrude(tub_side, 24, both: true)
+  sketch pods_plan on xy(12) { outline = polygon([[22, -36], [28, -30], [28, 30], [22, 36], [-40, 36], [-72, 22], [-72, -22], [-40, -36]], corner: 1) }
+  pods = extrude(pods_plan, 18)
+  sketch shoulder_plan on xy(12) { outline = rect(64, 32, center: [18, 0], corner: 2) }
+  shoulders = extrude(shoulder_plan, 17)
+
+  // Room for the axles
+  sketch axle_view on xz { outline = circle(d: 7, center: [70, 23.5]) + circle(d: 7, center: [-70, 23.5]) }
+  axle_room = cut(axle_view)
+
+  // Studs, one brick unit apart
+  sketch pod_studs on xy(29) {
+    s = circle(d: stud)
+    outline = repeat(s, at: [[-36, 28], [-28, 28], [-20, 28], [-12, 28], [-4, 28], [4, 28], [12, 28], [20, 28], [-36, 20], [-28, 20], [-20, 20], [-12, 20], [-4, 20], [4, 20], [12, 20], [20, 20], [-36, -28], [-28, -28], [-20, -28], [-12, -28], [-4, -28], [4, -28], [12, -28], [20, -28], [-36, -20], [-28, -20], [-20, -20], [-12, -20], [-4, -20], [4, -20], [12, -20], [20, -20]])
+  }
+  studs = extrude(pod_studs, 2.7)
+  sketch top_studs on xy(49) { s = circle(d: stud)
+    outline = repeat(s, at: [[-25, 4], [-25, -4], [-33, 4], [-33, -4]]) }
+  crown_studs = extrude(top_studs, 2.7)
+
+  frame ground = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

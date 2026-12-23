@@ -1,0 +1,30 @@
+partdown 2
+part "Track, lower half" {
+  use deck = part("deck.part")
+  material "PLA"
+  color "#8f9398"
+  made by print(walls: 3, infill: 12, supports: false)
+  or made by print, material "PETG"
+
+  // The same shape as the upper half
+  half = import(deck)
+
+  // Three rows for the wheel stops, so the car can sit where its own wheels need
+  param stop_u: length = 91 in 80..100 "Wheel stops, from the middle"
+  param stop_v: length = 44 in 36..50 "Wheel stops, from the center line"
+  let stop_pitch = 12
+  let stop_peg = [4, 18]
+  let play = deck.play
+  sketch stop_plan on xy {
+    peg = rect(stop_peg[0] + 2 * play, stop_peg[1] + 2 * play, corner: 0.8)
+    outline = repeat(peg, at: [[stop_u, stop_v], [stop_u, -stop_v], [stop_u - stop_pitch, stop_v], [stop_u - stop_pitch, -stop_v], [stop_u + stop_pitch, stop_v], [stop_u + stop_pitch, -stop_v]])
+  }
+  stop_slots = cut(stop_plan)
+
+  frame stops_left = place(origin: [stop_u, stop_v, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame stops_right = place(origin: [stop_u, -stop_v, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame road = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame under = place(origin: [0, 0, 3 - deck.thick], z: [0, 0, 1], x: [1, 0, 0])
+  // Printed road side down
+  frame print_bed = place(half.top, at: [60, 0])
+}

@@ -1,0 +1,24 @@
+partdown 2
+part "Wheel stop" {
+  use deck = part("deck.part")
+  use lower = part("deck_lower.part")
+  material "PLA"
+  color "#c8262c"
+  made by print(walls: 4, infill: 40, supports: false)
+
+  // why: the front wheels alone take the car's pull down the slope, so stops of 6 and 7 mm let it roll over in a simulation.
+  param tall: length = 10 in 8..13 "Height"
+  param wide: length = 30 in 20..32 "Width"
+
+  // Steep face toward the wheel (-X), gentle slope on the other side
+  sketch side_view on xz(-wide / 2) {
+    outline = polygon([[-4.5, 0], [6.5, 0], [2.2, tall], [-1.7, tall]], corner: [0, 0, 1, 0.4])
+  }
+  block = extrude(side_view, wide)
+  sketch peg_plan on xy(1) { outline = rect(lower.stop_peg[0], lower.stop_peg[1], corner: 0.8) }
+  peg = extrude(peg_plan, 1 + deck.thick - 0.6, down: true)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Printed upside down, on its flat top
+  frame print_bed = place(origin: [0, 0, tall], z: [0, 0, 1], x: [1, 0, 0])
+}

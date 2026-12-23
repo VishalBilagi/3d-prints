@@ -1,0 +1,31 @@
+partdown 2
+part "Curb" {
+  use deck = part("deck.part")
+  material "PLA"
+  color "#c8262c"
+  made by print(walls: 3, infill: 15, supports: false)
+
+  // A comb: red blocks joined along the track's edge. The gray blocks between them belong to the track.
+  let r = deck.inner_r
+  let deep = deck.curb_deep - 0.1
+  let a0 = deck.curb_from
+  let step = deck.block
+  let last = a0 + deck.blocks * step
+  let bend = formula(x, y, is: [x * cos(deck.yaw) + y * sin(deck.yaw), y * cos(deck.yaw) - x * sin(deck.yaw)])
+  let inn = formula(q, a, is: bend(q * sin(a), deck.width / 2 + r - q * cos(a)))
+  let ring_piece = formula(r1, r2, a1, a2, is: path(inn(r1, a1), arc(inn(r1, a2), through: inn(r1, (a1 + a2) / 2)), line(inn(r2, a2)), arc(inn(r2, a1), through: inn(r2, (a1 + a2) / 2))))
+
+  sketch comb_plan on xy {
+    rim = ring_piece(r, r + deck.spine, a0, last)
+    t0 = ring_piece(r, r + deck.curb_w, a0, a0 + step)
+    t1 = ring_piece(r, r + deck.curb_w, a0 + 2 * step, a0 + 3 * step)
+    t2 = ring_piece(r, r + deck.curb_w, a0 + 4 * step, a0 + 5 * step)
+    t3 = ring_piece(r, r + deck.curb_w, a0 + 6 * step, a0 + 7 * step)
+    t4 = ring_piece(r, r + deck.curb_w, a0 + 8 * step, a0 + 9 * step)
+    outline = rim + t0 + t1 + t2 + t3 + t4
+  }
+  comb = extrude(comb_plan, deep, down: true)
+
+  frame road = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(comb.start, at: [45, 70])
+}

@@ -32,6 +32,7 @@ Both lines are optional. The site takes the title, description and notes from th
 | [Key and wallet tray](key-organizer/) | 208 x 160 mm | No swap |
 | [Sit-down headset stand](headset-stand/) | 150 x 171 mm | No swap, cradle printed separately in red |
 | [Raspberry Pi 5 router enclosure](pi-router/) | 145 x 79 mm | No swap, lid printed separately in red |
+| [Lego car racetrack stand](lego-racetrack-stand/) | 373 x 209 mm | No swap, curbs and wheel stops printed separately in red |
 
 ## Swapping filament by hand
 

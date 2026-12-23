@@ -1,0 +1,106 @@
+partdown 2
+part "Track, upper half" {
+  material "PLA"
+  color "#8f9398"
+  made by print(walls: 3, infill: 12, supports: false)
+  or made by print, material "PETG"
+
+  // The lower half is this same shape turned half round, so the edges run on as an S. It also has the slots for the wheel stops.
+  // Origin: middle of the whole track, on the road. X runs uphill along the car, Y to its left.
+  param width: length = 158 in 150..175 "Track width in the middle"
+  param thick: length = 8 in 7..12 "Track thickness"
+  param outer_r: length = 205 in 190..230 "Radius of the outside edge"
+  param inner_r: length = 50 in 40..60 "Radius of the inside edge"
+  param yaw: angle = 23 in 15..30 "Turn of the track under the car"
+  param play: length = 0.2 in 0.1..0.35 "Gap around parts that plug in"
+
+  let half = width / 2
+  // Points on the outside edge's circle and the inside edge's circle, by radius and angle from the seam
+  let bend = formula(x, y, is: [x * cos(yaw) + y * sin(yaw), y * cos(yaw) - x * sin(yaw)])
+  let out = formula(r, a, is: bend(r * sin(a), outer_r - half - r * cos(a)))
+  let inn = formula(r, a, is: bend(r * sin(a), half + inner_r - r * cos(a)))
+  let out_end = 72 deg
+  let inn_end = 105 deg
+  let tip_o = out(outer_r, out_end)
+  let tip_i = inn(inner_r, inn_end)
+  // Middle of the end edge, pushed out a little so the end is gently rounded
+  let end_mid = [(tip_o[0] + tip_i[0]) / 2 + 7, (tip_o[1] + tip_i[1]) / 2 + 4.5]
+
+  sketch plan on xy {
+    outline = path(out(outer_r, 0 deg), arc(tip_o, through: out(outer_r, out_end / 2)), arc(tip_i, through: end_mid), arc(inn(inner_r, 0 deg), through: inn(inner_r, inn_end / 2)))
+  }
+  deck = extrude(plan, thick, down: true)
+  outer_corner = fillet(edges(deck.side(outline.seg[0]), deck.side(outline.seg[1])), 18)
+  inner_corner = fillet(edges(deck.side(outline.seg[1]), deck.side(outline.seg[2])), 9)
+
+  // Curb: a red comb drops in here, and the gray blocks between its teeth stay
+  let curb_deep = 3
+  let curb_w = 12
+  let spine = 2.4
+  let curb_from = 4 deg
+  let blocks = 9
+  let block = 9 deg
+  let slack = play / inner_r * 57.3 deg
+  let ring_piece = formula(r1, r2, a1, a2, is: path(inn(r1, a1), arc(inn(r1, a2), through: inn(r1, (a1 + a2) / 2)), line(inn(r2, a2)), arc(inn(r2, a1), through: inn(r2, (a1 + a2) / 2))))
+  sketch curb_plan on xy {
+    rim_slot = ring_piece(inner_r - 3, inner_r + spine + play, curb_from - slack, curb_from + blocks * block + slack)
+    t0 = ring_piece(inner_r, inner_r + curb_w + play, curb_from - slack, curb_from + block + slack)
+    t1 = ring_piece(inner_r, inner_r + curb_w + play, curb_from + 2 * block - slack, curb_from + 3 * block + slack)
+    t2 = ring_piece(inner_r, inner_r + curb_w + play, curb_from + 4 * block - slack, curb_from + 5 * block + slack)
+    t3 = ring_piece(inner_r, inner_r + curb_w + play, curb_from + 6 * block - slack, curb_from + 7 * block + slack)
+    t4 = ring_piece(inner_r, inner_r + curb_w + play, curb_from + 8 * block - slack, curb_from + 9 * block + slack)
+    outline = rim_slot + t0 + t1 + t2 + t3 + t4
+  }
+  curb_slot = cut(curb_plan, depth: curb_deep)
+
+  // Painted lines on the road, as shallow grooves
+  sketch line_plan on xy {
+    edge_line = stroke(out(outer_r - 13, 2 deg), arc(out(outer_r - 13, 67 deg), through: out(outer_r - 13, 34 deg)), width: 2)
+    curb_line = ring_piece(inner_r + curb_w + 0.1, inner_r + curb_w + 1.3, curb_from, curb_from + blocks * block)
+    outline = edge_line + curb_line
+  }
+  lines = cut(line_plan, depth: 0.8)
+
+  // Slots for the guard rail's posts
+  let rail_r = outer_r - 6
+  let posts = 8
+  let post_from = 4 deg
+  let post_step = 8.6 deg
+  sketch post_plan on xy {
+    s0 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from - yaw), by: out(rail_r, post_from))
+    s1 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + post_step - yaw), by: out(rail_r, post_from + post_step))
+    s2 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 2 * post_step - yaw), by: out(rail_r, post_from + 2 * post_step))
+    s3 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 3 * post_step - yaw), by: out(rail_r, post_from + 3 * post_step))
+    s4 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 4 * post_step - yaw), by: out(rail_r, post_from + 4 * post_step))
+    s5 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 5 * post_step - yaw), by: out(rail_r, post_from + 5 * post_step))
+    s6 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 6 * post_step - yaw), by: out(rail_r, post_from + 6 * post_step))
+    s7 = move(turn(rect(7 + 2 * play, 3.6 + 2 * play, corner: 0.8), post_from + 7 * post_step - yaw), by: out(rail_r, post_from + 7 * post_step))
+    outline = s0 + s1 + s2 + s3 + s4 + s5 + s6 + s7
+  }
+  post_slots = cut(post_plan)
+
+  // Seat for the frame's beam underneath, with a deeper cross slot that holds the halves together
+  let beam_w = 48
+  let beam_l = 99.4
+  let key_u = 30
+  let key_w = 8
+  sketch seat_plan on xy(3 - thick) { outline = rect(beam_l + play + 30, beam_w + 2 * play, center: [(beam_l + play - 30) / 2, 0]) }
+  beam_seat = cut(seat_plan, depth: 10)
+  sketch key_plan on xy(5.2 - thick) { outline = rect(key_w + 2 * play, beam_w + 2 * play, center: [key_u, 0]) }
+  key_slot = cut(key_plan, depth: 10)
+
+  // V-shaped tongue and groove, so the two halves meet flush
+  frame tongue_at = place(origin: [34 * sin(yaw), 34 * cos(yaw), 0], z: [sin(yaw), cos(yaw), 0], x: [-cos(yaw), sin(yaw), 0])
+  sketch tongue_plan on tongue_at { outline = polygon([[-1, -1.7], [0, -1.7], [2, -3.7], [2, -4.3], [0, -6.3], [-1, -6.3]]) }
+  tongue = extrude(tongue_plan, 32)
+  frame groove_at = place(origin: [-33.5 * sin(yaw), -33.5 * cos(yaw), 0], z: [sin(yaw), cos(yaw), 0], x: [cos(yaw), -sin(yaw), 0])
+  sketch groove_plan on groove_at { outline = polygon([[-1, 0.4], [0, 1.4], [2.4, 3.8], [2.4, 4.2], [0, 6.6], [-1, 7.6]]) }
+  groove = cut(groove_plan, depth: 35)
+
+  // Slimmer look from below
+  lower_edge = chamfer(edges(deck.end, deck.side(outline.seg[1])), 2.5)
+
+  frame road = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame under = place(origin: [0, 0, 3 - thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(deck.start, at: [80, 0])
+}

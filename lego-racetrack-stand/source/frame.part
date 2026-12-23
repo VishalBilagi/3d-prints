@@ -1,0 +1,49 @@
+partdown 2
+part "Legs" {
+  use deck = part("deck.part")
+  use base = part("base.part")
+  material "PLA"
+  color "#8f9398"
+  made by print(walls: 4, infill: 15, supports: false)
+  or made by print, material "PETG"
+
+  param slope: angle = 22 in 15..28 "Slope of the track"
+  param rise: length = 95 in 85..120 "Height of the track's middle"
+  param lean: angle = 20 in 0..25 "Lean of the legs"
+  param leg: length = 38 in 30..46 "Width of each leg"
+
+  // X runs uphill and Z up, from the middle of the base's underside. The beam lies along the track.
+  let foot_z = base.tall
+  let on_deck = formula(u, n, is: [u * cos(slope) - n * sin(slope), rise + u * sin(slope) + n * cos(slope)])
+  // Where a line that leaves the base at x, and leans uphill, comes to the height n over the track's underside
+  let climb = formula(x, n, is: (rise + n / cos(slope) - foot_z + x * tan(slope)) / (1 - tan(lean) * tan(slope)))
+  let meet = formula(x, n, is: [x + climb(x, n) * tan(lean), foot_z + climb(x, n)])
+  let front_x = base.front_x
+  let back_x = base.back_x
+  let peg = base.peg_l / 2
+  let deep = base.socket_deep - 0.2
+  let beam_h = 9
+  let key = deck.key_u
+  let kw = deck.key_w / 2
+
+  sketch side_view on xz(-deck.beam_w / 2) {
+    outline = polygon([
+      [front_x - leg / 2, foot_z], [front_x - peg, foot_z], [front_x - peg, foot_z - deep], [front_x + peg, foot_z - deep], [front_x + peg, foot_z], [front_x + leg / 2, foot_z],
+      meet(front_x + leg / 2, -beam_h), meet(back_x - leg / 2, -beam_h),
+      [back_x - leg / 2, foot_z], [back_x - peg, foot_z], [back_x - peg, foot_z - deep], [back_x + peg, foot_z - deep], [back_x + peg, foot_z], [back_x + leg / 2, foot_z],
+      meet(back_x + leg / 2, 3),
+      on_deck(key + kw, 3), on_deck(key + kw, 5), on_deck(key - kw, 5), on_deck(key - kw, 3),
+      on_deck(kw - key, 3), on_deck(kw - key, 5), on_deck(-kw - key, 5), on_deck(-kw - key, 3),
+      meet(front_x - leg / 2, 3)
+    ], corner: [0, 0, 0.8, 0.8, 0, 0, 8, 12, 0, 0, 0.8, 0.8, 0, 0, 0.5, 0, 0.6, 0.6, 0, 0, 0.6, 0.6, 0, 0.5])
+  }
+  legs = extrude(side_view, deck.beam_w)
+  // Beveled edges, so the legs look slimmer
+  bevels = chamfer(edges(legs.start + legs.end, legs.side(outline.edge[23]) + legs.side(outline.edge[5]) + legs.side(outline.edge[6]) + legs.side(outline.edge[7]) + legs.side(outline.edge[13])), 4)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame uphill = place(origin: [on_deck(0, 3)[0], 0, on_deck(0, 3)[1]], z: [-sin(slope), 0, cos(slope)], x: [cos(slope), 0, sin(slope)])
+  frame downhill = place(origin: [on_deck(0, 3)[0], 0, on_deck(0, 3)[1]], z: [-sin(slope), 0, cos(slope)], x: [-cos(slope), 0, -sin(slope)])
+  // Printed lying on its side, so the layers run along the legs
+  frame print_bed = place(legs.start, at: [0, 80])
+}

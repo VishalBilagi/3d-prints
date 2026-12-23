@@ -1,0 +1,35 @@
+partdown 2
+part "Base" {
+  material "PLA"
+  color "#8f9398"
+  made by print(walls: 3, infill: 15, supports: false)
+  or made by print, material "PETG"
+
+  param length: length = 244 in 220..250 "Length"
+  param width: length = 130 in 110..150 "Width"
+  param tall: length = 18 in 16..26 "Height"
+
+  let front_x = -87.5
+  let back_x = 29
+  let peg_l = 32
+  let socket_deep = 12
+  let leg_w = 48
+
+  sketch plan on xy { outline = slot(from: [width / 2 - length / 2, 0], to: [length / 2 - width / 2, 0], width: width) }
+  foot = extrude(plan, 4)
+  sketch upper_plan on foot.top { outline = slot(from: [width / 2 - length / 2, 0], to: [length / 2 - width / 2, 0], width: width) }
+  body = extrude(upper_plan, tall - 4, draft: 24 deg)
+  top_edge = fillet(edges(body.top, body.sides), 2.5)
+  foot_edge = chamfer(edges(foot.bottom, foot.sides), 0.6)
+
+  // Sockets for the two legs
+  sketch sockets_plan on body.top {
+    socket = rect(peg_l + 0.4, leg_w + 0.4)
+    outline = repeat(socket, at: [[front_x, 0], [back_x, 0]])
+  }
+  sockets = cut(sockets_plan, depth: socket_deep)
+
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame top_center = place(body.top, at: [0, 0])
+  frame print_bed = place(foot.bottom, at: [0, 0])
+}
