@@ -11,9 +11,10 @@ part "Router lid" {
   param slot_wide: length = 5 in 3..6 "Width of the air slots"
 
   let z0 = body.rim
-  let y_edge = body.pocket_y / 2 + body.divider
+  // why: a hair short of the divider's back, so it never drags on the adapter
+  let y_edge = body.pocket_y / 2 + body.divider - 0.4
 
-  // Same reeded outline as the body, stopping short of the adapter bay
+  // Same reeded outline as the body, stopping short of the adapter deck
   sketch lid_plan on xy(z0) {
     let_block = rect(body.long, body.deep, center: [0, body.y_mid], corner: body.corner)
     reed = circle(d: 6)

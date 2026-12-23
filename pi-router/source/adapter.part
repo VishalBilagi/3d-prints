@@ -5,18 +5,23 @@ part "Panda PAU0F adapter" {
   color "#1d1f22"
   bought
   mass 18.6 g
-  // rough: 82.21 x 36.33 x 10.67 mm overall is from the box. The antenna hinges and the inner shape are guesses
-  let yc = body.y_bay + body.bay / 2
-  let z0 = body.wall
-  sketch side_view on xz(-yc) {
-    stick = rect(70, 20, center: [-6, z0 + 18.2], corner: 3)
-    lower_antenna = slot(from: [-36, z0 + 4], to: [20, z0 + 4], width: 7.8)
-    hinge = rect(9, 34, center: [-34, z0 + 18.2], corner: 3)
-    outline = stick + lower_antenna + hinge
-  }
-  stick = extrude(side_view, 9.6, both: true)
-  sketch plug_view on yz(29) { plug = rect(4.5, 12, center: [yc, z0 + 18.2]) }
-  plug = extrude(plug_view, 12.1)
-  upper_antenna = tube(along: [[-34, yc, z0 + 30], [-34, yc, z0 + 95]], d: 8)
+  // rough: 82.21 x 36.33 x 10.67 mm overall is from the box. The rest is read off a slightly blurry photo
+  param lean: angle = 15 in -80..80 "Antenna lean"
+  let yc = body.y_stick
+  let z0 = body.stick_z
+  let x0 = body.stick_x0
+  let x1 = body.stick_x1
+  let half = body.stick_wide / 2
+  let hinge = [x0 + 9, z0 + 5.3]
+  sketch plan on xy(z0) { outline = rect(x1 - x0, body.stick_wide, center: [(x0 + x1) / 2, yc], corner: 1) }
+  stick = extrude(plan, 10.67)
+  sketch step_plan on xy(z0 + 10.67) { low = rect(50, 40, center: [x0 + 25, yc]) }
+  step = cut(step_plan, depth: 0.8)
+  sketch plug_view on yz(x1) { plug = rect(12, 4.5, center: [yc, z0 + 5.3]) }
+  plug = extrude(plug_view, 13.2)
+  sketch front_view on xz(-yc + half - 0.2) { front_paddle = move(turn(slot(from: [0, 0], to: [0, 54], width: 10), lean), by: hinge) }
+  front_antenna = extrude(front_view, 5.1)
+  sketch back_view on xz(-yc - half + 0.2) { back_paddle = move(turn(slot(from: [0, 0], to: [0, 54], width: 10), lean), by: hinge) }
+  back_antenna = extrude(back_view, 5.1, down: true)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

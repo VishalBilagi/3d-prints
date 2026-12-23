@@ -1,0 +1,11 @@
+partdown 2
+part "USB extension cable end" {
+  use body = part("body.part")
+  material "ABS"
+  color "#3a3d42"
+  bought
+  // rough: a typical USB-A socket end. Only the last few centimeters are drawn, without the cable
+  sketch end_view on yz(body.stick_x1 + 0.3) { housing = rect(17.3, 10.5, center: [body.y_stick, body.stick_z + 5.3], corner: 2) - rect(12.6, 5, center: [body.y_stick, body.stick_z + 5.3]) }
+  housing = extrude(end_view, 32)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

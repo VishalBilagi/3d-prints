@@ -10,15 +10,16 @@ part "Router body" {
   param case_deep: length = 65 in 55..80 "Pi case, front to back"
   param case_tall: length = 35 in 25..60 "Pi case, height"
   param case_gap: length = 1 in 0.4..2 "Gap around the Pi case"
-  param stick_thick: length = 10.7 in 8..16 "Wi-Fi adapter thickness"
-  param stick_long: length = 82.2 in 60..90 "Wi-Fi adapter length, with its plug"
+  // rough: body width and length without the plug are read off a photo, scaled by the 82.2 mm on the box
+  param stick_wide: length = 26.5 in 22..32 "Wi-Fi adapter body width, without antennas"
+  param stick_body: length = 69 in 60..76 "Wi-Fi adapter body length, without the plug"
   param stick_gap: length = 1 in 0.4..2 "Extra room for the adapter"
   param air: length = 8 in 5..15 "Air space above the Pi case"
   param wall: length = 3 in 2.4..4 "Wall and floor thickness"
 
   let pocket_x = case_long + 2 * case_gap
   let pocket_y = case_deep + 2 * case_gap
-  let bay = stick_thick + stick_gap
+  let bay = 37
   let divider = 2.4
   let lift = 3
   let long = pocket_x + 2 * wall
@@ -26,9 +27,14 @@ part "Router body" {
   let y_bay = pocket_y / 2 + divider
   let y_back = y_bay + bay + wall
   let deep = y_back - y_front
+  // why: far enough back that the front antenna clears the lid when it lifts off
+  let y_stick = y_bay + 18.5
   let y_mid = (y_back + y_front) / 2
   let rim = wall + lift + case_tall + air
   // why: a larger radius thins the corner posts, since the pocket inside is square
+  let stick_z = rim + 4
+  let stick_x0 = -47
+  let stick_x1 = stick_x0 + stick_body
   let corner = 5
   let sx = long / 2 - corner
   let sy = deep / 2 - corner
@@ -49,13 +55,9 @@ part "Router body" {
   sketch pocket_plan on xy(rim) { pocket = rect(pocket_x, pocket_y, corner: 1.5) }
   pocket = cut(pocket_plan, depth: rim - wall)
 
-  // Slot for the Wi-Fi adapter on its long edge. Both ends are open for its plug and antennas
-  sketch bay_plan on xy(rim) { slot_shape = rect(long + 20, bay, center: [0, y_bay + bay / 2]) }
-  adapter_bay = cut(bay_plan, depth: rim - wall)
-
-  // Lower back wall, so the antennas can swing
-  sketch back_view on yz { step = rect(40, 100, center: [y_bay + bay / 2 + 20, 31 + 50]) }
-  back_step = cut(back_view)
+  // Tunnel under the rear deck, open at both ends, to tuck spare cable into
+  sketch tunnel_view on yz { tunnel = rect(bay, rim - 2 * wall, center: [y_bay + bay / 2, rim / 2]) }
+  cable_tunnel = cut(tunnel_view)
 
   // why: these openings run up to the rim, so they print without supports
   // Ethernet and USB on the right, power button and memory card on the left, power and HDMI in front
@@ -86,10 +88,26 @@ part "Router body" {
   sketch pad_plan on xy(wall - 0.5) { pads = repeat(circle(d: 9), at: grid(center: [0, 0], count: [2, 2], step: [case_long - 14, case_deep - 11])) }
   pads = extrude(pad_plan, lift + 0.5)
 
-  // Low ridge past the adapter's plug end, so a tug on the cable doesn't pull it out
-  // why: only on the right, so an antenna can point out of the left end
-  sketch ridge_plan on xy(wall - 0.5) { ridge = rect(2, bay + 1, center: [stick_long / 2 + 2, y_bay + bay / 2]) }
-  end_ridge = extrude(ridge_plan, 2)
+  // Two saddles hold the adapter flat, above the lid, with nothing beside its antennas
+  let saddle_x = [stick_x0 + 28, stick_x1 - 9]
+  let inner = stick_wide + stick_gap
+  sketch saddle_plan on xy(rim - 0.5) { saddles = repeat(rect(10, inner + 5), at: [[saddle_x[0], y_stick], [saddle_x[1], y_stick]]) }
+  saddles = extrude(saddle_plan, 4.5)
+  sketch cheek_plan on xy(stick_z - 0.5) {
+    cheeks = repeat(rect(10, 2.5), at: [[saddle_x[0], y_stick - inner / 2 - 1.25], [saddle_x[0], y_stick + inner / 2 + 1.25], [saddle_x[1], y_stick - inner / 2 - 1.25], [saddle_x[1], y_stick + inner / 2 + 1.25]])
+  }
+  cheeks = extrude(cheek_plan, 7.5)
+
+  // Shoulder stop: the adapter stays put when the cable is pulled out, and the cable's plug drops in from above
+  sketch stop_plan on xy(rim - 0.5) {
+    shoulders = rect(3, inner + 5, center: [stick_x1 + 0.5 + 1.5, y_stick]) - rect(5, 19, center: [stick_x1 + 2, y_stick])
+    end_post = rect(3, 12, center: [stick_x0 - 0.5 - 1.5, y_stick])
+  }
+  stops = extrude(stop_plan, 11.5)
+
+  // Slots for a hook-and-loop strap or a zip tie over the adapter
+  sketch strap_plan on xy(rim) { slots = repeat(rect(11, 3, corner: 1), at: [[stick_x0 + 44.5, y_stick - 15.6], [stick_x0 + 44.5, y_stick + 15.6]]) }
+  strap_slots = cut(strap_plan, depth: wall)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame print_bed = place(body.bottom, at: [0, 0])
