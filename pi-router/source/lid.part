@@ -8,42 +8,48 @@ part "Router lid" {
 
   param thick: length = 3 in 2.4..5 "Lid thickness"
   param lip_gap: length = 0.35 in 0.2..0.8 "Gap around the lid's lip"
-  param slot_wide: length = 5 in 3..6 "Width of the air slots"
+  param slot_wide: length = 3 in 2.4..4 "Width of the air slots"
 
   let z0 = body.rim
-  // why: a hair short of the divider's back, so it never drags on the adapter
-  let y_edge = body.pocket_y / 2 + body.divider - 0.4
-
-  // Same reeded outline as the body, stopping short of the adapter deck
-  sketch lid_plan on xy(z0) {
-    let_block = rect(body.long, body.deep, center: [0, body.y_mid], corner: body.corner)
-    reed = circle(d: 6)
-    front = repeat(reed, at: row(from: [-body.sx, body.y_front + 1], to: [body.sx, body.y_front + 1], count: round(2 * body.sx / 5.2) + 1))
-    sides = move(repeat(reed, at: mirrored(row(from: [body.long / 2 - 1, -body.sy], to: [body.long / 2 - 1, body.sy], count: round(2 * body.sy / 5.2) + 1), across: y)), by: [0, body.y_mid])
-    corners = move(repeat(reed, at: mirrored(ring(center: [body.sx, body.sy], d: 2 * body.corner - 2, count: 3, start: 22.5 deg, step: 22.5 deg), across: both)), by: [0, body.y_mid])
-    keep_front = rect(200, 200, center: [0, y_edge - 100])
-    outline = (let_block + front + sides + corners) & keep_front
-  }
+  sketch lid_plan on xy(z0) { outline = rect(body.long, 2 * body.out_y, center: [body.x_mid, 0], corner: body.corner) }
   plate = extrude(lid_plan, thick)
+  // why: a slope, not a round, so it prints face down without supports
+  top_edge = chamfer(edges(plate.top, plate.sides), 1.4)
 
-  // Lip that drops inside the walls, so the lid can't slide
+  // Lip inside the walls, left out at the openings
+  let lx = body.long / 2 - body.wall - lip_gap
+  let ly = body.in_y - lip_gap
+  let r_in = body.corner - body.wall - lip_gap
   sketch lip_plan on xy(z0 + 0.5) {
-    ring_shape = rect(body.pocket_x - 2 * lip_gap, body.pocket_y - 2 * lip_gap, corner: 1.5) - rect(body.pocket_x - 2 * lip_gap - 4, body.pocket_y - 2 * lip_gap - 4)
+    ring_shape = rect(2 * lx, 2 * ly, center: [body.x_mid, 0], corner: r_in) - rect(2 * lx - 4, 2 * ly - 4, center: [body.x_mid, 0], corner: r_in - 2)
+    power_side = rect(body.power_to - body.power_from + 1, 12, center: [(body.power_from + body.power_to) / 2, -body.in_y])
+    reach_side = rect(body.reach_to - body.reach_from + 1, 12, center: [(body.reach_from + body.reach_to) / 2, -body.in_y])
+    card_side = rect(12, 49, center: [body.x_left + 3, 0])
+    end_side = rect(12, body.end_back - body.end_front + 3, center: [body.x_end - 3, (body.end_back + body.end_front) / 2 + 1])
+    lip_shape = ring_shape - power_side - reach_side - card_side - end_side
   }
-  lip = extrude(lip_plan, 4, down: true)
+  lip = extrude(lip_plan, 4.5, down: true)
 
-  // Air slots like spreading radio waves, over the fan
-  let wave_y = -body.pocket_y / 2 + 4
-  let pitch = slot_wide + 3
-  let ring_at = formula(r, is: circle(r: r + slot_wide, center: [0, wave_y]) - circle(r: r, center: [0, wave_y]))
-  sketch wave_plan on xy(z0 + thick) {
-    waves = ring_at(12) + ring_at(12 + pitch) + ring_at(12 + 2 * pitch) + ring_at(12 + 3 * pitch) + ring_at(12 + 4 * pitch) + ring_at(12 + 5 * pitch)
-    field = rect(body.pocket_x - 12, body.pocket_y - 12, corner: 5)
-    spoke = rect(4, 200, center: [0, 100])
-    spokes = move(turn(spoke, 48 deg) + turn(spoke, -48 deg) + spoke, by: [0, wave_y])
-    openings = (waves & field) - spokes
+  // Ribs underneath tie the slats together
+  sketch slat_plan on xy(z0 + 0.5) { ribs = repeat(rect(2 * body.half_x - 3, 2, center: [0, 0]), at: [[0, -10], [0, 10]]) }
+  slat_ribs = extrude(slat_plan, 3, down: true)
+
+  // Slim slots over the fan, in line with the vents on the back
+  let slot_y = body.half_y - 4
+  sketch slot_plan on xy(z0 + thick) { slots = repeat(slot(from: [0, -slot_y], to: [0, slot_y], width: slot_wide), at: row(from: [-6.5 * body.vent_step, 0], to: [6.5 * body.vent_step, 0], count: 14)) }
+  air_slots = cut(slot_plan, depth: thick)
+
+  // Wi-Fi symbol over the port bay, which also lets the adapter breathe
+  let sign = [body.bay_x + 20.5, -9]
+  let arc_at = formula(r, is: circle(r: r + 1.5) - circle(r: r - 1.5))
+  sketch sign_plan on xy(z0 + thick) {
+    fan_shape = polygon([[0, 0], [40, 40], [-40, 40]])
+    arcs = (arc_at(8) + arc_at(14) + arc_at(20)) & fan_shape
+    soft_arcs = offset(offset(arcs, -1), 1)
+    dot = circle(r: 2.3)
+    symbol = move(soft_arcs, by: sign) + move(dot, by: sign)
   }
-  air_slots = cut(wave_plan, depth: thick)
+  wifi_sign = cut(sign_plan, depth: thick)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame print_bed = place(plate.top, at: [0, 0])
