@@ -1,0 +1,16 @@
+partdown 2
+// rough: rims and tire bands of the stand-in cars
+part "Rims" {
+  material "ABS"
+  color "#d9b52a"
+  bought
+  param width: length = 48 in 44..60 "Car width over the tires"
+  let half = width / 2
+  sketch ring_view on yz(half - 1.5) {
+    f = circle(d: 11, center: [-37, 8.5]) - circle(d: 8.8, center: [-37, 8.5])
+    r = circle(d: 11, center: [46, 8.8]) - circle(d: 8.8, center: [46, 8.8])
+  }
+  right = extrude(ring_view, 1.6)
+  left = mirror(right, across: yz)
+  frame ground = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,38 @@
+partdown 2
+part "Car clip" {
+  material "PLA"
+  color "#6d7075"
+  made by print(walls: 4, infill: 40)
+  or made by print, material "PETG"
+
+  param reach: length = 9.6 in 6..12 "How far the slot reaches each way from the middle hole"
+  param screw_d: length = 2.5 in 2..3 "Screw size"
+  param head_h: length = 2.2 in 1.5..2.6 "Room for the screw's head"
+  param tongue_w: length = 5 in 4..5 "Thickness of the post"
+  param play: length = 0.2 in 0.1..0.4 "Gap at each side of the post"
+
+  // Heights below the car's floor, which this part touches at z = 0
+  let grip = 2.4
+  let tall = grip + head_h + 5.2
+  let open = tongue_w / 2 + play
+  let half_open = reach + 2.6
+  let half = half_open + 2.4
+
+  // End view. Narrow at the top, to fit between the raised labels under the car
+  sketch end_view on xz {
+    outer = polygon([[-2.7, 0], [2.7, 0], [5, -2.3], [5, 0.6 - tall], [4.4, -tall], [-4.4, -tall], [-5, 0.6 - tall], [-5, -2.3]])
+  }
+  body = extrude(end_view, 2 * half, both: true)
+
+  // The post pushes in here. The screw's head sits at the bottom, with room for a screwdriver
+  sketch pocket_plan on body.side(edge[4]) { p = rect(2 * open, 2 * half_open) }
+  pocket = cut(pocket_plan, depth: tall - grip)
+
+  // why: which of the car's three holes takes the screw isn't known, so this slot reaches all of them
+  sketch slot_plan on xy { s = slot(from: [0, -reach], to: [0, reach], width: screw_d + 0.4) }
+  screw_slot = cut(slot_plan, depth: grip + 1)
+
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, -tall], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.side(edge[0]), at: [0, 0])
+}
