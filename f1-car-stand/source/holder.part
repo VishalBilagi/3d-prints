@@ -1,0 +1,52 @@
+partdown 2
+part "Car holder" {
+  material "PLA"
+  color "#6d7075"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+
+  param width: length = 60 in 44..76 "Width"
+  param lip: length = 3.5 in 2.5..5 "Lip in front of the front tires"
+  param front_axle: length = 37 in 25..45 "Front axle, ahead of the car's middle"
+  param tire_r: length = 8.5 in 6..12 "Tire radius"
+  param play: length = 0.2 in 0.1..0.4 "Gap at each side of the post"
+
+  // The lip touches the tire at its top edge
+  let stop_y = -front_axle - sqrt(tire_r * tire_r - (tire_r - lip) * (tire_r - lip))
+  let x = width / 2
+
+  // Seen from above: a swept arm under each tire, joined by a spine. The back pads are long, for any wheelbase
+  let front_arm = [[13, stop_y - 2], [x, stop_y - 2], [x, stop_y + 10], [7, stop_y + 22], [7, stop_y + 6]]
+  let back_arm = [[7, 24], [x, 38], [x, 56], [15, 56], [7, 47]]
+  sketch plan on xy {
+    spine = rect(14, 47 - stop_y - 8, center: [0, (47 + stop_y + 8) / 2])
+    arms = polygon(front_arm) + polygon(back_arm)
+    outline = spine + arms + mirror(arms, across: y)
+  }
+  plate = extrude(plan, 4.5)
+  thin_edge = chamfer(edges(plate.bottom, plate.sides), 2)
+
+  // Tires stand on these pads. The middle stays lower, clear of the car's floor
+  sketch pad_plan on plate.top {
+    arms = polygon(front_arm) + polygon(back_arm)
+    outer = rect(x - 13, 200, center: [(x + 13) / 2, 0])
+    r = arms & outer
+    outline = r + mirror(r, across: y)
+  }
+  pads = extrude(pad_plan, 1.5)
+
+  // why: the cars point nose down, and this lip is what stops them rolling off
+  sketch lip_plan on xy(6) {
+    r = rect(x - 13, 2, center: [(x + 13) / 2, stop_y - 1])
+    outline = r + mirror(r, across: y)
+  }
+  lips = extrude(lip_plan, lip)
+
+  // The post's tongue pushes in from below
+  sketch slot_plan on plate.bottom { mouth = rect(5 + 2 * play, 18 + 2 * play) }
+  slot = cut(slot_plan)
+
+  frame seat = place(plate.bottom, at: [0, 0], x: [0, 1, 0])
+  frame car = place(origin: [0, 0, 6], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

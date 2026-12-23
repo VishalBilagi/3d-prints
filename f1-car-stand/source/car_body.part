@@ -1,0 +1,55 @@
+partdown 2
+// rough: a stand-in for the owner's die-cast cars, drawn at their measured size of about 130 x 70 mm
+part "Car body" {
+  material "ABS"
+  color "#e8731a"
+  bought
+
+  param width: length = 70 in 44..76 "Car width over the tires"
+
+  // Nose, then the tub around the driver
+  sketch n0 on xz(64) { o = rect(8, 3, center: [0, 5.5], corner: 1.2) }
+  sketch n1 on xz(40) { o = rect(13, 7, center: [0, 9.5], corner: 2.5) }
+  sketch n2 on xz(16) { o = rect(20, 12, center: [0, 10], corner: 3.5) }
+  nose = loft([n0, n1, n2])
+  sketch t0 on xz(16) { o = rect(20, 12, center: [0, 10], corner: 3.5) }
+  sketch t1 on xz(-14) { o = rect(22, 14, center: [0, 10.5], corner: 3.5) }
+  tub = loft([t0, t1])
+
+  // Side pods narrow toward the back like a bottle
+  sketch p0 on xz(9) { o = rect(width * 0.6, 10, center: [0, 9.5], corner: 3.5) }
+  sketch p1 on xz(-8) { o = rect(width * 0.62, 11, center: [0, 9], corner: 4) }
+  sketch p2 on xz(-30) { o = rect(width * 0.36, 9, center: [0, 8], corner: 3.5) }
+  sketch p3 on xz(-50) { o = rect(width * 0.14, 6, center: [0, 7.5], corner: 2) }
+  pods = loft([p0, p1, p2, p3])
+
+  // Air intake and engine cover
+  sketch e0 on xz(-1) { o = rect(11, 14, center: [0, 17.5], corner: 4) }
+  sketch e1 on xz(-22) { o = rect(9, 12, center: [0, 15], corner: 3.5) }
+  sketch e2 on xz(-50) { o = rect(5, 5, center: [0, 9.5], corner: 2) }
+  cover = loft([e0, e1, e2])
+  sketch fin_view on yz { fin = polygon([[12, 18], [48, 9], [50, 18], [26, 22.5]]) }
+  fin = extrude(fin_view, 1.2, both: true)
+
+  // Cockpit and the two radiator mouths
+  sketch cockpit_plan on xy(30) { seat = slot(from: [0, -11], to: [0, -3], width: 10) }
+  cockpit = cut(cockpit_plan, depth: 17)
+  sketch mouth_view on xz(9) { m = rect(width * 0.16, 5, center: [width * 0.21, 10.5], corner: 2) + rect(width * 0.16, 5, center: [-width * 0.21, 10.5], corner: 2) }
+  mouths = cut(mouth_view, depth: 5)
+  sketch intake_view on xz(-1) { i = rect(7, 5, center: [0, 20.5], corner: 2.2) }
+  intake = cut(intake_view, depth: 5)
+
+  // Front wing in two swept steps
+  sketch wing_plan on xy(2.5) { w = polygon([[0, -65], [width / 2 - 2, -61], [width / 2 - 2, -52], [5, -55], [-5, -55], [2 - width / 2, -52], [2 - width / 2, -61]]) }
+  wing = extrude(wing_plan, 1.9)
+  sketch flap_plan on xy(5.2) { f = polygon([[4, -58.5], [width / 2 - 2, -56], [width / 2 - 2, -50.5], [4, -53]]) + polygon([[-4, -58.5], [2 - width / 2, -56], [2 - width / 2, -50.5], [-4, -53]]) }
+  flaps = extrude(flap_plan, 1.2)
+  sketch pillar_view on xz(60) { p = rect(4, 3.4, center: [0, 4.4]) }
+  pillar = extrude(pillar_view, 4, both: true)
+
+  // Flat underside, on top of the black floor
+  sketch under_plan on xy(4.4) { u = rect(width, 72, center: [0, 16]) }
+  flat_under = cut(under_plan, depth: 6)
+
+  frame ground = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

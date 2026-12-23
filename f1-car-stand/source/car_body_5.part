@@ -1,0 +1,12 @@
+partdown 2
+part "Car 5" {
+  material "ABS"
+  color "#1f55c4"
+  bought
+  // why: a guess at a die-cast car, so that the simulation moves like the real ones
+  mass 110 g
+  param width: length = 70 in 44..76 "Car width over the tires"
+  use shape = part("car_body.part", width: width)
+  body = import(shape)
+  frame ground = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

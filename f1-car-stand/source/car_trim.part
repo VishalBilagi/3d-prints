@@ -1,0 +1,54 @@
+partdown 2
+// rough: a stand-in for the owner's die-cast cars, drawn at their measured size of about 130 x 70 mm
+part "Car floor, wings and tires" {
+  material "ABS"
+  color "#1d1f22"
+  bought
+
+  param width: length = 70 in 44..76 "Car width over the tires"
+  let front_tire = width * 0.15
+  let rear_tire = width * 0.185
+  let half = width / 2
+
+  // Floor, kept inside the rear tires
+  sketch floor_plan on xy(2) { f = polygon([[8, -20], [half * 0.72, -8], [half * 0.76, 24], [half - rear_tire - 1.5, 34], [half - rear_tire - 1.5, 54], [-half + rear_tire + 1.5, 54], [-half + rear_tire + 1.5, 34], [-half * 0.76, 24], [-half * 0.72, -8], [-8, -20]]) }
+  floor_plate = extrude(floor_plan, 2.4)
+
+  // Tires, with a dish for the rims
+  sketch front_view on yz(half - front_tire) { t = circle(d: 17, center: [-37, 8.5]) }
+  front_right = extrude(front_view, front_tire)
+  sketch rear_view on yz(half - rear_tire) { t = circle(d: 17.6, center: [46, 8.8]) }
+  rear_right = extrude(rear_view, rear_tire)
+  round_front = fillet(edges(front_right, circular), 1.6)
+  round_rear = fillet(edges(rear_right, circular), 1.8)
+  sketch dish_view on yz(half) { a = circle(d: 11, center: [-37, 8.5]) }
+  front_dish = cut(dish_view, depth: 1.5)
+  sketch rear_dish_view on yz(half) { b = circle(d: 11, center: [46, 8.8]) }
+  rear_dish = cut(rear_dish_view, depth: 1.5)
+  left_tires = mirror(front_right + rear_right + round_front + round_rear + front_dish + rear_dish, across: yz)
+
+  // Axles and wishbones
+  front_axle = tube(along: [[-half + 2, -37, 8.5], [half - 2, -37, 8.5]], d: 2)
+  rear_axle = tube(along: [[-half + 2, 46, 8.8], [half - 2, 46, 8.8]], d: 3)
+  arm_1 = tube(along: [[-half + 4, -37, 11.5], [0, -28, 12], [half - 4, -37, 11.5]], d: 1.4, bend: 2)
+  arm_2 = tube(along: [[-half + 4, -37, 5.5], [0, -30, 7.5], [half - 4, -37, 5.5]], d: 1.4, bend: 2)
+  arm_3 = tube(along: [[-half + 4, 46, 12], [0, 36, 11], [half - 4, 46, 12]], d: 1.4, bend: 2)
+
+  // Halo over the driver
+  halo = tube(along: spline([[-7, 3, 17], [-7.2, -4, 20.5], [0, -12.5, 21.5], [7.2, -4, 20.5], [7, 3, 17]]), d: 2.2)
+  halo_strut = tube(along: [[0, -12, 21], [0, -16.5, 14]], d: 1.8)
+
+  // Front wing end plates, and the rear wing on its pylon
+  sketch plate_view on yz(half - 2) { p = polygon([[-62, 1.5], [-49, 1.5], [-49.5, 9], [-54, 9]]) }
+  plate_right = extrude(plate_view, 1.5)
+  plate_left = mirror(plate_right, across: yz)
+  sketch rear_plate_view on yz(half * 0.66) { p = polygon([[50, 9], [57, 9], [65, 17], [65, 26], [51, 26], [51, 17]]) }
+  rear_plate = extrude(rear_plate_view, 1.5)
+  rear_plate_left = mirror(rear_plate, across: yz)
+  sketch rear_wing_view on yz { w = polygon([[51.5, 21.5], [58, 22.5], [58, 24], [51.5, 23]]) + polygon([[58.5, 23.2], [64.5, 25.2], [64.5, 26], [58.5, 24.6]]) + polygon([[51.5, 12], [60, 13.5], [60, 14.7], [51.5, 13.4]]) }
+  rear_wing = extrude(rear_wing_view, half * 1.36, both: true)
+  sketch pylon_view on yz { p = polygon([[46, 8], [54, 8], [57, 22.8], [54, 22.6]]) }
+  pylon = extrude(pylon_view, 2.4, both: true)
+
+  frame ground = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,50 @@
+partdown 2
+part "Tall beam" {
+  material "PLA"
+  color "#6d7075"
+  made by print(walls: 5, infill: 35)
+  or made by print, material "PETG"
+
+  param thick: length = 15 in 13..18 "Beam thickness"
+  param play: length = 0.2 in 0.1..0.4 "Gap at each side of a joint"
+  param depth: length = 11 in 9..11 "Post socket depth"
+
+  // Both beams share the same four legs and hub, so they cross and stand level
+  // why: the cars and the lamp's pull chain set these heights
+  sketch side_view on xz {
+    outline = polygon([[-117, 0], [-104, 0], [-85.6, 4.5], [-64.1, 4.5], [-6.4, 35], [6.4, 35], [64.1, 4.5], [85.6, 4.5], [104, 0], [117, 0], [120.6, 8.5], [88.4, 21.5], [67.9, 21.5], [25, 47.1], [25, 62], [98.5, 117], [103, 127], [99, 138], [85.8, 138], [43.8, 180], [-20, 180], [-24.5, 171.5], [-22, 163], [37, 163], [72, 128], [72, 119.3], [8.6, 70], [-13, 70], [-30, 44.2], [-67.9, 21.5], [-88.4, 21.5], [-120.6, 8.5]])
+  }
+  beam = extrude(side_view, thick, both: true)
+  // Crisp bevel along every edge
+  bevel = chamfer(edges(beam.front + beam.back, beam.sides), 1.4)
+
+  // The short beam drops into this slot from above. The beams cross at 66 degrees
+  // why: the tall beam is the lower one, so lifting the stand by its top lifts all of it
+  sketch slot_plan on xy(90) { strip = rect(40, thick + 2 * play, turn: 66 deg) }
+  slot = cut(slot_plan, depth: 38)
+  // Thin ribs crush in the short beam's slot, so the stand doesn't sway
+  sketch rib_view on xz(thick / 2) { r = slot(from: [-4, 40], to: [-4, 49], width: 0.8) + slot(from: [4, 40], to: [4, 49], width: 0.8) }
+  ribs = extrude(rib_view, 0.4)
+
+  // Each socket is turned so that its car points its own way
+  let front_turn = -46 deg
+  let bend_turn = -43 deg
+  let tip_turn = -70 deg
+  sketch front_socket_plan on xy(60) { s = rect(8 + 2 * play, 5 + 2 * play, center: [-76, 0], turn: front_turn) }
+  front_socket = cut(front_socket_plan, depth: 60 - 21.5 + depth)
+  sketch bend_socket_plan on xy(170) { s = rect(8 + 2 * play, 5 + 2 * play, center: [90, 0], turn: bend_turn) }
+  bend_socket = cut(bend_socket_plan, depth: 32 + depth)
+  sketch tip_socket_plan on xy(200) { s = rect(8 + 2 * play, 5 + 2 * play, center: [-15, 0], turn: tip_turn) }
+  tip_socket = cut(tip_socket_plan, depth: 20 + depth)
+
+  // Dots on the back face say which post goes where, like dice
+  mark_2 = hole(beam.front, at: [[-78.1, 14.5], [-73.9, 14.5]], d: 2, depth: 0.8)
+  mark_5 = hole(beam.front, at: [[86, 132], [90.2, 132], [94.4, 132], [86, 127.8], [90.2, 127.8]], d: 2, depth: 0.8)
+  mark_6 = hole(beam.front, at: [[-19.2, 175.2], [-15, 175.2], [-10.8, 175.2], [-19.2, 171], [-15, 171], [-10.8, 171]], d: 2, depth: 0.8)
+
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spot_2 = place(origin: [-76, 0, 21.5 - depth], z: [0, 0, 1], x: [cos(front_turn), sin(front_turn), 0])
+  frame spot_5 = place(origin: [90, 0, 138 - depth], z: [0, 0, 1], x: [cos(bend_turn), sin(bend_turn), 0])
+  frame spot_6 = place(origin: [-15, 0, 180 - depth], z: [0, 0, 1], x: [cos(tip_turn), sin(tip_turn), 0])
+  frame print_bed = place(beam.back, at: [0, 0])
+}
