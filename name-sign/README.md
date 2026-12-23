@@ -1,3 +1,8 @@
+---
+tags: [sign, text, two-color]
+colors: [gray, red above 3 mm]
+---
+
 # Name sign
 
 ![Gray sign with a red border and the name Vishal in red](name-sign.png)

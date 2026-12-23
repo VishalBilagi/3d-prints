@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D prints</title>
+<meta name="description" content="3D printable models to turn around, filter by tag and download.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>3D prints</h1>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search prints" aria-label="Search prints" autocomplete="off">
+    <label>Sort <select id="sort"><option value="newest">Newest</option><option value="name">Name</option></select></label>
+    <label class="check"><input id="group" type="checkbox"> Group by tag</label>
+  </div>
+  <div id="tags" role="group" aria-label="Filter by tag"></div>
+</header>
+<main>
+  <p id="count" role="status">Loading prints…</p>
+  <div id="list"></div>
+</main>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="stage" id="stage">
+    <p class="wait" id="stage-status" role="status"></p>
+    <button id="close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <button id="reset" type="button">Reset view</button>
+  </div>
+  <div class="info">
+    <h2 id="detail-title"></h2>
+    <p id="detail-summary"></p>
+    <div id="files" role="group" aria-label="Model files"></div>
+    <dl><div><dt>Size</dt><dd id="size"></dd></div><div id="filament-row"><dt>Filament</dt><dd id="filament"></dd></div></dl>
+    <div class="actions"><a id="download" download>Download model</a><a id="source">View on GitHub</a></div>
+    <div id="detail-tags" class="tag-list"></div>
+    <div id="notes"></div>
+  </div>
+</dialog>
+<noscript>This gallery needs JavaScript to draw the models.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

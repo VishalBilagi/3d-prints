@@ -1,3 +1,8 @@
+---
+tags: [kitchen, text, two-color]
+colors: [gray, red above 3 mm]
+---
+
 # Coaster
 
 ![Gray coaster with red rings, rays and the word CHEERS](coaster.png)

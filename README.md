@@ -1,5 +1,7 @@
 # 3D prints
 
+**[Browse the models in 3D](https://vishalbilagi.github.io/3d-prints/)**
+
 My 3D printing projects.
 
 ## Setup
@@ -11,6 +13,17 @@ My 3D printing projects.
 ## Layout
 
 Each print gets its own folder with the model files, the print settings used, and notes on how it turned out.
+
+The [gallery site](https://vishalbilagi.github.io/3d-prints/) shows every folder that holds an `.stl`, `.3mf` or `.obj` file, and updates by itself after a push to `main`. To set how a print appears, start its README with:
+
+```
+---
+tags: [kitchen, two-color]
+colors: [gray, red above 3 mm]
+---
+```
+
+Both lines are optional. The site takes the title, description and notes from the rest of the README. To try it on a computer, run `npm ci && npm run build` in `site/`, then `python3 -m http.server -d ../_site`.
 
 ## Prints
 
