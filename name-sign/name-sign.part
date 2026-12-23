@@ -1,0 +1,34 @@
+partdown 2
+part "Name sign" {
+  material "PLA"
+  color "#9a9da1"
+  made by print(walls: 3, infill: 20)
+
+  param width: length = 130 in 90..240 "Width"
+  param height: length = 45 in 35..80 "Height"
+  param base: length = 3 in 2..5 "Gray thickness"
+  param raised: length = 0.8 in 0.4..1.2 "Red thickness"
+  param letters: length = 19 in 12..40 "Capital height"
+
+  // Gray plate
+  sketch plate_plan on xy { plate = rect(width, height, corner: 9) }
+  plate = extrude(plate_plan, base)
+
+  // Eases the edge on the bed, where the first layer squeezes out
+  foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.5)
+
+  // why: border and name are one height, so there is one filament swap
+  sketch lettering on plate.top {
+    border = rect(width - 5, height - 5, corner: 6.5) - rect(width - 9, height - 9, corner: 4.5)
+    name = text("Vishal", height: letters, font: bold, at: [0, -letters / 2], align: center)
+    outline = border + name
+  }
+  red_lettering = extrude(lettering, raised)
+
+  // Two holes for small screws or a string
+  hang_holes = hole(plate.top, at: [[10 - width / 2, 0], [width / 2 - 10, 0]], d: 4)
+
+  color red_lettering "#c8262c"
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame print_bed_up = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

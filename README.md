@@ -11,3 +11,21 @@ My 3D printing projects.
 ## Layout
 
 Each print gets its own folder with the model files, the print settings used, and notes on how it turned out.
+
+## Prints
+
+| Print | Size | Swap to red at |
+|---|---|---|
+| [Coaster](coaster/) | 95 mm across | Layer 16 (3.2 mm) |
+| [Name sign](name-sign/) | 130 x 45 mm | Layer 16 (3.2 mm) |
+
+Both swap at the same layer, so they can share a plate and need only one swap.
+
+## Swapping filament by hand
+
+1. In Bambu Studio, slice with one filament (gray) at a 0.2 mm layer height, with a 0.2 mm first layer.
+2. In the preview, drag the layer slider on the right to the swap layer. Right-click its **+** and choose **Add Pause**. Do not choose Change Filament, which is [meant for an AMS and may not pause](https://forum.bambulab.com/t/a1-without-ams-doesnt-pause-for-a-filament-swap/161563).
+3. Slice again. In the preview, check that the pause sits just before the first raised layer.
+4. When the printer pauses, unload gray and load red on its screen. Purge until the color runs clean, wipe the nozzle, then resume.
+
+Use A1 firmware 01.08.01.00 or later. On 01.08.00.00, [unloading during a pause could freeze the screen](https://forum.bambulab.com/t/unload-load-filament-during-a-pause-problem/252702).
