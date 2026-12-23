@@ -1,0 +1,82 @@
+partdown 2
+part "Cradle" {
+  material "PLA"
+  color "#c8372d"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+
+  // rough: midway between two replacement cushions sold for the Stealth 700 Gen 2: 106 x 88 x 28 and 113 x 93 x 28 mm
+  param cushion_wide: length = 91 in 84..98 "Ear cushion, front to back"
+  param cushion_tall: length = 110 in 100..118 "Ear cushion, top to bottom"
+  // rough: the gap between the earcups at rest is a guess
+  param divider: length = 30 in 16..40 "Divider between the cushions"
+  param rail: length = 84 in 76..90 "Cradle, side to side"
+  param lift: length = 10 in 6..16 "Air under the cushions"
+  param front_top: length = 76 in 72..84 "Front height"
+  param back_top: length = 94 in 78..100 "Back height"
+
+  // why: walls this steep hold a tall oval upright by its own weight. Past about 18 deg it could roll over
+  let steep = 12 deg
+  let floor_z = 9
+  let bed_z = 5.4
+  let skin = 3.6
+  let a = cushion_wide / 2
+  let b = cushion_tall / 2
+  let reach = sqrt(a * a * cos(steep) * cos(steep) + b * b * sin(steep) * sin(steep))
+  let touch_y = a * a * cos(steep) / reach
+  let touch_z = floor_z + lift + b - b * b * sin(steep) / reach
+  let slope = tan(steep)
+  // Half width of the cradle at height 0, inside and outside
+  let in0 = touch_y - touch_z * slope
+  let out0 = in0 + skin / cos(steep)
+  let side = rail / 2
+
+  // Side view: a faceted trough whose walls lean out 12 deg
+  sketch side_view on yz {
+    outline = polygon([[-out0 - 5 + 10, bed_z], [out0 + 5 - 10, bed_z], [out0 + 17 * slope, 17], [out0 + 110 * slope, 110], [in0 + 110 * slope, 110], [in0 + 20 * slope, 20], [in0 - 6, floor_z], [6 - in0, floor_z], [-in0 - 20 * slope, 20], [-in0 - 110 * slope, 110], [-out0 - 110 * slope, 110], [-out0 - 17 * slope, 17]])
+  }
+  trough = extrude(side_view, rail, both: true)
+
+  // Divider keeps the cushions apart, and narrows upward so they slide on
+  sketch fin_view on xz {
+    fin = polygon([[-divider / 2, 7], [divider / 2, 7], [divider / 2, 26], [divider / 2 - 6, 80], [6 - divider / 2, 80], [-divider / 2, 26]])
+  }
+  fin = extrude(fin_view, 2 * out0 + 40, both: true)
+
+  // Angular dip along its top. It also ends the divider inside the trough's walls
+  let mid0 = in0 + 1.5
+  sketch dip_view on yz {
+    dip = polygon([[-in0 - 52 * slope, 52], [-20, 40], [14, 40], [in0 + 64 * slope, 64], [in0 + 120 * slope, 120], [-in0 - 120 * slope, 120]])
+    back_end = polygon([[mid0 - 6, 0], [mid0 + 3, 16], [mid0 + 120 * slope, 120], [120, 120], [120, 0]])
+    outline = dip + back_end + mirror(back_end, across: y)
+  }
+  dip = cut(dip_view, both: true, depth: divider + 4)
+
+  // Swept chevron tops. The back is taller, like a seat
+  let top_line = formula(top, notch, is: polygon([[-side, -20], [side, -20], [side, top - 21], [side - 8, top - 8], [12, top], [1.5, top - notch], [-1.5, top - notch], [-12, top], [8 - side, top - 8], [-side, top - 21]], corner: [0, 0, 2, 2, 1.5, 1, 1, 1.5, 2, 2]))
+  sketch front_cut on xz(100) {
+    all = rect(300, 300, center: [0, 60])
+    outline = all - top_line(front_top, 18)
+  }
+  front_shape = cut(front_cut, depth: 100)
+  sketch back_cut on xz(0) {
+    all = rect(300, 300, center: [0, 60])
+    outline = all - top_line(back_top, 22)
+  }
+  back_shape = cut(back_cut, depth: 100)
+
+  // Ease the edges that the cushions slide over
+  soft_ends = chamfer(edges(trough.side(outline.edge[4]) + trough.side(outline.edge[8]), trough.start + trough.end), 1.2)
+
+  // Thin ribs that crush a little as the cradle is pressed into the shell, to hold it there
+  sketch rib_view on xy(6) {
+    rib = polygon([[side - 1, -1.2], [side + 0.45, 0], [side - 1, 1.2]])
+    right_ribs = repeat(rib, at: row(from: [0, -18], to: [0, 18], count: 3))
+    outline = right_ribs + mirror(right_ribs, across: y)
+  }
+  grip_ribs = extrude(rib_view, 2.4)
+
+  frame print_bed = place(trough.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, floor_z + lift], z: [0, 0, 1])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

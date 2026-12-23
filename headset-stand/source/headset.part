@@ -1,0 +1,47 @@
+partdown 2
+part "Headset (stand-in)" {
+  // rough: cushions are midway between two listed sizes, 28 mm thick. Housings, headband and overall height are guesses
+  material "ABS"
+  color "#34363b"
+  mass 381 g
+  bought
+  param cushion_wide: length = 91 in 84..98 "Ear cushion, front to back"
+  param cushion_tall: length = 110 in 100..118 "Ear cushion, top to bottom"
+  param gap: length = 32 in 16..60 "Gap between the cushions"
+  let mid = cushion_tall / 2
+  let inner = gap / 2
+  let w = cushion_wide
+  let h = cushion_tall
+
+  sketch cushion_out on yz(inner) { ring_shape = ellipse(w, h, center: [0, mid]) }
+  cushion = extrude(cushion_out, 28)
+  cushion_edge = fillet(edges(cushion, circular) + edges(cushion.start) + edges(cushion.end), 8)
+  sketch core_plan on yz(inner + 14) { c = ellipse(w - 8, h - 8, center: [0, mid]) }
+  core = extrude(core_plan, 18)
+  sketch h0 on yz(inner + 29.5) { s = ellipse(w - 3, h - 3, center: [0, mid]) }
+  sketch h1 on yz(inner + 44) { s = ellipse(w - 5, h - 5, center: [0, mid]) }
+  sketch h2 on yz(inner + 55) { s = ellipse(w - 26, h - 26, center: [0, mid]) }
+  housing = loft([h0, h1])
+  bevel = loft([h1, h2])
+  sketch plate_plan on yz(inner + 54) { s = ellipse(w - 34, h - 34, center: [0, mid]) }
+  plate = extrude(plate_plan, 3.5)
+  sketch ear_plan on yz(inner) { ear = ellipse(46, 66, center: [0, mid]) }
+  ear_opening = cut(ear_plan, both: true, depth: 32)
+
+  // Arm from the housing up to the headband
+  sketch arm_plan on xy(mid + 28) { arm = rect(9, 34, center: [inner + 45, 0], corner: 3) }
+  arm = extrude(arm_plan, 40)
+  sketch slider_plan on xy(mid + 60) { slider = rect(4, 22, center: [inner + 45, 0], corner: 1.5) }
+  slider = extrude(slider_plan, 26)
+  other_side = mirror(cushion + cushion_edge + core + housing + bevel + plate + ear_opening + arm + slider, across: yz)
+
+  // Headband with its cushion
+  let bx = inner + 45
+  sketch band_section on xy(mid + 78) { strap = rect(8, 36, center: [bx, 0], corner: 3) }
+  band = sweep(band_section, along: spline([[bx, 0, mid + 78], [bx - 2, 0, mid + 100], [bx - 18, 0, mid + 128], [bx - 40, 0, mid + 141], [0, 0, mid + 145], [40 - bx, 0, mid + 141], [18 - bx, 0, mid + 128], [2 - bx, 0, mid + 100], [-bx, 0, mid + 78]]))
+  pad = tube(along: spline([[bx - 22, 0, mid + 117], [bx - 40, 0, mid + 131], [0, 0, mid + 136], [40 - bx, 0, mid + 131], [22 - bx, 0, mid + 117]]), d: 13)
+
+  color cushion "#26282c"
+  color plate "#4a4d54"
+  frame underside = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

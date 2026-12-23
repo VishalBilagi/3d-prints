@@ -1,0 +1,90 @@
+partdown 2
+part "Shell" {
+  use cradle = part("cradle.part")
+  material "PLA"
+  color "#8f9398"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+
+  param wall: length = 4.8 in 4..8 "Shell thickness"
+  param play: length = 0.2 in 0.1..0.4 "Gap around the cradle"
+
+  let slope = cradle.slope
+  let hug = cradle.out0 + play / cos(cradle.steep)
+  let pocket_z = cradle.bed_z - 0.2
+  let side = cradle.side + 0.3
+
+  // Half of the plan at one height, front to back the same: crease, front, cheek, corner, flank
+  let cheek = side + 1.8
+  let ring_at = formula(y, x, is: [[0, -y], [24, 1.6 - y], [cheek, 3.4 - y], [x, -0.52 * y], [x, 0.52 * y], [cheek, y - 3.4], [24, y - 1.6], [0, y], [-24, y - 1.6], [-cheek, y - 3.4], [-x, 0.52 * y], [-x, -0.52 * y], [-cheek, 3.4 - y], [-24, 1.6 - y]])
+  let waist = hug + 42 * slope + wall + 2.2
+  let crown = hug + 100 * slope + wall + 2.2
+
+  sketch s0 on xy(0) { o = polygon(ring_at(73, 62)) }
+  sketch s1 on xy(4.5) { o = polygon(ring_at(77.5, 66.5)) }
+  sketch s2 on xy(14) { o = polygon(ring_at(62, 60)) }
+  sketch s3 on xy(42) { o = polygon(ring_at(waist, side + 2.4)) }
+  sketch s4 on xy(100) { o = polygon(ring_at(crown, side + 2.4)) }
+  under = loft([s0, s1])
+  bevel = loft([s1, s2])
+  flare = loft([s2, s3])
+  blades = loft([s3, s4])
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(under.start, at: [0, 0])
+
+  // Seat for the red cradle
+  sketch channel_view on yz {
+    c = polygon([[5 - hug, pocket_z], [hug - 5, pocket_z], [hug + 17 * slope, 17], [hug + 120 * slope, 120], [-hug - 120 * slope, 120], [-hug - 17 * slope, 17]])
+  }
+  channel = cut(channel_view, both: true, depth: 2 * side)
+
+  // Beside the cradle the same trough runs on, so the earcups hang free
+  let brim = hug - 2.2
+  sketch trough_view on yz {
+    c = polygon([[-brim, cradle.floor_z], [brim, cradle.floor_z], [hug + 17 * slope, 17], [hug + 120 * slope, 120], [-hug - 120 * slope, 120], [-hug - 17 * slope, 17]])
+  }
+  trough = cut(trough_view)
+
+  // Its floor falls away toward the sides
+  sketch tray_view on xz(brim) {
+    right_side = polygon([[side + 0.5, cradle.floor_z], [90, cradle.floor_z - 7], [90, 30], [side + 0.5, 30]])
+    outline = right_side + mirror(right_side, across: y)
+  }
+  trays = cut(tray_view, depth: 2 * brim)
+
+  // Blades follow the cradle's chevron tops, a little lower so a red edge shows
+  let top_line = formula(top, notch, is: polygon([[-150, -20], [150, -20], [150, top - 40], [side + 11, top - 38.9], [side - 8, top - 8], [12.4, top], [1.8, top - notch], [-1.8, top - notch], [-12.4, top], [8 - side, top - 8], [-side - 11, top - 38.9], [-150, top - 40]], corner: [0, 0, 0, 0, 2, 1.5, 1, 1, 1.5, 2, 0, 0]))
+  sketch front_cut on xz(100) {
+    all = rect(400, 300, center: [0, 60])
+    outline = all - top_line(cradle.front_top - 2.6, 18)
+  }
+  front_shape = cut(front_cut, depth: 100)
+  sketch back_cut on xz(0) {
+    all = rect(400, 300, center: [0, 60])
+    outline = all - top_line(cradle.back_top - 2.6, 22)
+  }
+  back_shape = cut(back_cut, depth: 100)
+
+  // Slashes run parallel to the notch, and show the red cradle through the blades
+  let slash = formula(x, low, high, is: polygon([[x, low], [x + 5.8, low + 2.9], [x + 5.8 + 0.52 * (high - low), high + 2.9], [x + 0.52 * (high - low), high]]))
+  sketch front_slashes on xz(100) {
+    s1 = slash(3.4, 22, 57)
+    s2 = slash(13, 22, 48)
+    s3 = slash(22.6, 22, 39)
+    r = s1 + s2 + s3
+    outline = r + mirror(r, across: y)
+  }
+  front_vents = cut(front_slashes, depth: 100)
+  sketch back_slashes on xz(0) {
+    s1 = slash(3.4, 22, 72)
+    s2 = slash(13, 22, 59)
+    s3 = slash(22.6, 22, 46)
+    r = s1 + s2 + s3
+    outline = r + mirror(r, across: y)
+  }
+  back_vents = cut(back_slashes, depth: 100)
+
+  // Crisp bevel along the top edges
+  top_bevel = chamfer(edges(blades.sides, front_shape.walls + back_shape.walls), 1.2)
+}
