@@ -1,0 +1,85 @@
+partdown 2
+part "Dock" {
+  material "PETG"
+  color "#8f9398"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  param switch_wide: length = 158 in 150..165 "Switch, side to side"
+  param switch_deep: length = 101 in 90..110 "Switch, front to back"
+  param switch_tall: length = 25 in 20..30 "Switch, height"
+  // rough: some of these switches have stick-on feet, about 2 mm thick
+  param switch_feet: length = 2 in 0..4 "Room for feet under the switch"
+  param side_gap: length = 1 in 0.4..2 "Gap on each side of the switch"
+  param pc_wide: length = 130 in 120..132 "Mini PC, side to side"
+  param pc_deep: length = 126.5 in 100..128 "Mini PC, front to back"
+  param pc_tall: length = 50.3 in 40..60 "Mini PC, height without feet"
+  // rough: the feet are read off the maker's side view
+  param pc_feet: length = 4.9 in 3..8 "Mini PC, height of its feet"
+  param deep: length = 142 in 138..170 "Dock, front to back"
+
+  let floor_thick = 3
+  let out_y = deep / 2
+  let in_x = switch_wide / 2 + side_gap
+  let wall = 4
+  // why: room to lift the switch over the stops behind it
+  let bay_low = floor_thick + switch_feet + switch_tall + 3.5
+  // Above the switch the walls step in at 45 degrees to the narrower mini PC, and carry the red cradle on a ledge
+  let cheek_in = pc_wide / 2 + 6.5
+  let cheek_out = cheek_in + 3.2
+  let ledge_x = cheek_in - 3.5
+  let ledge_z = bay_low + in_x - ledge_x
+  let floor_top = ledge_z + 4
+  let pc_low = floor_top
+  let fin_top = pc_low + pc_feet + pc_tall + 5
+  let pc_y = out_y - pc_deep / 2 - 0.5
+  let pc_back = pc_y + pc_deep / 2
+
+  let switch_front = -out_y + 1.5
+  let switch_back = switch_front + switch_deep
+
+  // The whole cross-section in one go: floor, walls, shoulders and cheeks
+  sketch section on xz(-out_y) {
+    outside = polygon([[-in_x - 7, 0], [in_x + 7, 0], [in_x + 10, 5], [in_x + wall + 0.6, bay_low + 3], [cheek_out, bay_low + 3 + in_x + wall + 0.6 - cheek_out], [cheek_out, 140], [-cheek_out, 140], [-cheek_out, bay_low + 3 + in_x + wall + 0.6 - cheek_out], [-in_x - wall - 0.6, bay_low + 3], [-in_x - 10, 5]])
+    inside = polygon([[-in_x, floor_thick], [in_x, floor_thick], [in_x, bay_low], [ledge_x, ledge_z], [cheek_in, ledge_z], [cheek_in, 141], [-cheek_in, 141], [-cheek_in, ledge_z], [-ledge_x, ledge_z], [-in_x, bay_low]])
+    section = outside - inside
+  }
+  body = extrude(section, deep)
+
+  // Cheeks cut to an angular fin that climbs toward the back
+  let fin = [[-out_y + 7, ledge_z + 2], [-out_y + 22, ledge_z + 27], [-out_y + 62, ledge_z + 35], [out_y - 42, fin_top], [out_y - 12, fin_top], [out_y, fin_top - 12]]
+  sketch fin_view on yz { sky = polygon([[-out_y - 5, ledge_z + 2], fin[0], fin[1], fin[2], fin[3], fin[4], fin[5], [out_y + 5, fin_top - 12], [out_y + 5, 145], [-out_y - 5, 145]]) }
+  fins = cut(fin_view, depth: 400, both: true)
+
+  // Slanted cuts that show the red cradle behind
+  let cut_low = ledge_z + 7
+  let slash = formula(y, h, is: polygon([[y, cut_low], [y + 9.5, cut_low], [y + 9.5 + h * 0.5, cut_low + h], [y + h * 0.5, cut_low + h]]))
+  sketch slash_view on yz { slashes = slash(-out_y + 24, 17) + slash(-out_y + 39.5, 20) + slash(-out_y + 55, 26) + slash(-out_y + 70.5, 40) + slash(-out_y + 86, 47) }
+  slashes = cut(slash_view, depth: 400, both: true)
+
+  // Corners cut off in plan
+  sketch corner_plan on xy(ledge_z + 1) { corners = repeat(polygon([[-9, 0], [0, -9], [9, 0], [0, 9]]), at: [[-in_x - 11, -out_y], [in_x + 11, -out_y], [-in_x - 11, out_y], [in_x + 11, out_y]]) }
+  corners = cut(corner_plan, depth: ledge_z + 5)
+
+  // Tabs at the open end keep the switch flush, and low corners behind it stop it from being pushed in
+  let s = -1
+  let face_y = s * out_y
+  let rear_y = face_y - s * (1.5 + switch_deep + 0.4)
+  sketch stop_plan on xy(floor_thick - 1) {
+    stops = repeat(rect(9, 3), at: [[-in_x + 3.5, rear_y - s * 1.5], [in_x - 3.5, rear_y - s * 1.5]])
+  }
+  stops = extrude(stop_plan, 1 + switch_feet + 3)
+
+  sketch tab_view on xz(-face_y + s * 0.75) { left_tab = polygon([[-in_x - 1, floor_thick - 1], [-in_x + 10, floor_thick - 1], [-in_x - 1, floor_thick + 10]])
+    tabs = left_tab + mirror(left_tab, across: y) }
+  tabs = extrude(tab_view, 1.5, both: true)
+
+  // Pegs on the ledges hold the cradle in place
+  sketch peg_plan on xy(ledge_z - 1) { pegs = repeat(rect(3.5 + 1, 10), at: [[-cheek_in + 1.25, -20], [cheek_in - 1.25, -20], [-cheek_in + 1.25, 40], [cheek_in - 1.25, 40]]) }
+  pegs = extrude(peg_plan, 3.5)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame switch_seat = place(origin: [0, (switch_front + switch_back) / 2, floor_thick + switch_feet], z: [0, 0, 1], x: [-s, 0, 0])
+  frame pc_seat = place(origin: [0, pc_y, 0], z: [0, 0, 1])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

@@ -1,22 +1,16 @@
 partdown 2
 part "Power cable, mini PC" {
-  use tower = part("base.part")
-  use middle = part("middle.part")
+  use dock = part("body.part")
   material "ABS"
   color "#1f2124"
   bought
-  mass 25 g
-  // rough: a straight round plug, 30 mm long outside the socket
-  let v = formula(n, is: (n - 4.5) * tower.comb_step)
-  let away = tower.out_y + 45
-  let desk = 3
-  let pc_x = 46.6
-  let pc_z = middle.floor_top + middle.pc_feet + 16
-  let pc_y = middle.pc_back
-  sketch pc_plug_view on xz(-pc_y + 6) { plug = circle(d: 5.5, center: [pc_x, pc_z]) }
-  pc_plug = extrude(pc_plug_view, 8, down: true)
-  sketch pc_boot_view on xz(-pc_y - 0.5) { boot = circle(d: 10.5, center: [pc_x, pc_z]) }
-  pc_boot = extrude(pc_boot_view, 29.5, down: true)
-  pc_lead = tube(along: [[pc_x, pc_y + 26, pc_z], [pc_x, 79, pc_z], [v(7), 77, 11.3], [v(7), away, 11.3], [v(7) + 4, away + 40, desk], [v(7) + 30, away + 130, desk]], d: 5, bend: 14)
+  mass 20 g
+  let z0 = dock.pc_low + dock.pc_feet
+  let y0 = dock.pc_back
+  let pz = dock.floor_thick + dock.switch_feet + 14.4
+  let gap = dock.ledge_z - 6
+  sketch a_view on xz(-(y0) - 0.4) { shape = rect(10, 10, center: [46.6, z0 + 16], corner: 2) }
+  a = extrude(a_view, 28, down: true)
+  run = tube(along: [[46.6, y0 + 26, z0 + 16], [46.6, y0 + 48, z0 + 16], [41.56, y0 + 64, 2.7], [34, y0 + 190, 2.7]], d: 5, bend: 14)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

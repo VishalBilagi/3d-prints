@@ -1,32 +1,18 @@
 partdown 2
 part "Network cable, mini PC to switch" {
-  use tower = part("base.part")
-  use middle = part("middle.part")
+  use dock = part("body.part")
   material "ABS"
-  color "#3f7fbf"
+  color "#2f7fd1"
   bought
-  mass 12 g
-  // rough: a common patch cable. Each plug with its boot reaches 25 mm out of the socket
-  param d: length = 5.5 in 3..7 "Network cable, thickness"
-  param bend: length = 19 in 12..30 "Network cable, tightest bend"
-  param reach: length = 25 in 15..40 "Plug and boot, outside the socket"
-
-  let port_z = tower.floor_thick + tower.switch_feet + 14.4
-  let port_y = tower.switch_back
-  let turn_y = tower.cable_line - d / 2 - 1.5
-  let pc_x = 23
-  let pc_z = middle.floor_top + middle.pc_feet + 15.2
-  let pc_y = middle.pc_back
-  let near_x = 21.2
-
-  sketch pc_plug_view on xz(-pc_y + 8) { plug = rect(11.7, 8, center: [pc_x, pc_z]) }
-  pc_plug = extrude(pc_plug_view, 8 + 11, down: true)
-  sketch pc_boot_view on xz(-pc_y - 10) { boot = rect(10.5, 8.5, center: [pc_x, pc_z], corner: 2.5) }
-  pc_boot = extrude(pc_boot_view, reach - 10, down: true)
-  pc_cable = tube(along: [[pc_x, pc_y + reach - 4, pc_z], [pc_x, turn_y, pc_z], [near_x, turn_y, port_z], [near_x, port_y + reach - 4, port_z]], d: d, bend: bend)
-  sketch near_plug_view on xz(-port_y + 8) { plug = rect(11.4, 8, center: [near_x, port_z]) }
-  near_plug = extrude(near_plug_view, 8 + 11, down: true)
-  sketch near_boot_view on xz(-port_y - 10) { boot = rect(10.5, 8.5, center: [near_x, port_z], corner: 2.5) }
-  near_boot = extrude(near_boot_view, reach - 10, down: true)
+  mass 20 g
+  let z0 = dock.pc_low + dock.pc_feet
+  let y0 = dock.pc_back
+  let pz = dock.floor_thick + dock.switch_feet + 14.4
+  let gap = dock.ledge_z - 6
+  sketch a_view on xz(-(y0) - 0.4) { shape = rect(10.5, 8.5, center: [23, z0 + 15.2], corner: 2) }
+  a = extrude(a_view, 24, down: true)
+  sketch b_view on xz(-(dock.switch_front) - -0.4) { shape = rect(10.5, 8.5, center: [21.2, pz], corner: 2) }
+  b = extrude(b_view, 24)
+  run = tube(along: [[23, y0 + 22, z0 + 15.2], [23, y0 + 40, z0 + 15.2], [23, y0 + 40, gap], [23, dock.switch_front - 40, gap], [21.2, dock.switch_front - 40, pz], [21.2, dock.switch_front - 22, pz]], d: 4, bend: 8.5)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

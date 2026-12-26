@@ -1,23 +1,16 @@
 partdown 2
 part "Screen cable" {
-  use tower = part("base.part")
-  use middle = part("middle.part")
+  use dock = part("body.part")
   material "ABS"
-  color "#c9ccd0"
+  color "#d5d8dc"
   bought
-  mass 40 g
-  // rough: an HDMI plug, 32 mm long outside the socket
-  let v = formula(n, is: (n - 4.5) * tower.comb_step)
-  let away = tower.out_y + 45
-  let z0 = middle.floor_top + middle.pc_feet
-  let y0 = middle.pc_back
-  param hdmi_d: length = 5.5 in 3.5..8 "HDMI cable, thickness"
-  let hdmi_x = -2.6
-  let hdmi_z = z0 + 19
-  sketch hdmi_plug_view on xz(-y0 + 7) { plug = rect(13.8, 4.4, center: [hdmi_x, hdmi_z], corner: 0.8) }
-  hdmi_plug = extrude(hdmi_plug_view, 9, down: true)
-  sketch hdmi_boot_view on xz(-y0 - 0.5) { boot = rect(19, 9.5, center: [hdmi_x, hdmi_z], corner: 2.5) }
-  hdmi_boot = extrude(hdmi_boot_view, 31.5, down: true)
-  hdmi_cable = tube(along: [[hdmi_x, y0 + 28, hdmi_z], [hdmi_x, 78.5, hdmi_z], [v(4), 74, 12.1], [v(4), away, 12.1], [v(4) + 4, away + 40, 3.5], [v(4) + 25, away + 130, 3.5]], d: hdmi_d, bend: 16)
+  mass 20 g
+  let z0 = dock.pc_low + dock.pc_feet
+  let y0 = dock.pc_back
+  let pz = dock.floor_thick + dock.switch_feet + 14.4
+  let gap = dock.ledge_z - 6
+  sketch a_view on xz(-(y0) - 0.4) { shape = rect(19, 9.5, center: [-2.6, z0 + 19], corner: 2) }
+  a = extrude(a_view, 30, down: true)
+  run = tube(along: [[-2.6, y0 + 28, z0 + 19], [-2.6, y0 + 52, z0 + 19], [-1.56, y0 + 68, 2.95], [0, y0 + 190, 2.95]], d: 5.5, bend: 16)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

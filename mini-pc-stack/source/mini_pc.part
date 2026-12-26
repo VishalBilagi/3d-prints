@@ -1,6 +1,6 @@
 partdown 2
 part "Minisforum UM760 Slim" {
-  use bay = part("middle.part")
+  use bay = part("body.part")
   material "ABS"
   color "#55575a"
   bought

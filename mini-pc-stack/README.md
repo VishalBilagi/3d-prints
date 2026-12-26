@@ -1,41 +1,38 @@
 ---
 tags: [electronics, desk, two-color]
 ---
+# Mini PC and switch dock
 
-# Mini PC and switch stack
+![Angular gray dock with slanted cuts in its sides that show red behind. A dark mini PC sits in a red cradle on top. Below it a network switch faces forward, flush with the front, with two short blue cables looped into its ports](mini-pc-stack.png)
 
-![Low gray rack with a plain red top, seen from the front. A dark mini PC looks out of the upper half, the lower half is closed with slim slots, and no cables show](mini-pc-stack.png)
+![Seen straight on: all eight ports of the switch are open at the front, under the mini PC](ports.png)
 
-![The rack from behind. The back is open. A short blue network cable loops from the mini PC down to the switch, and five cables leave through a low comb at desk level](mini-pc-stack-back.png)
+![The dock from behind. The mini PC's plugs are level with the back edge, and five cables run off across the desk](mini-pc-stack-back.png)
 
-![The open back without cables, with every socket of the mini PC and all eight ports of the switch in plain view](ports.png)
+![The dock pulled apart: gray dock, red cradle, mini PC and switch](how-it-stacks.png)
 
-![The rack pulled apart: switch bay, mini PC bay and red top](how-it-stacks.png)
+180 x 142 mm and 114 mm tall, in two parts. It holds a TP-Link TL-SG108 switch with a Minisforum UM760 Slim mini PC above it.
 
-170 x 200 mm and 119 mm tall, in three parts. It holds a TP-Link TL-SG108 switch with a Minisforum UM760 Slim mini PC above it.
-
-The back is open, so you can plug and unplug without moving anything. The side walls and the top reach about 7 cm past the mini PC, so the cables don't show from the front, the sides or above. The tiers drop into each other, with no screws or glue.
+The switch sits flush with the front, 1.5 mm behind the edge, so all eight ports are in plain reach. The mini PC's own ports are level with the back edge. Its shape matches the [headset stand](../headset-stand/).
 
 ## Where the cables go
 
 | Cable | Route |
 |---|---|
-| Mini PC to switch | A short loop inside. Use a 30 cm network cable |
-| Mini PC power, screen and USB | Straight down, then out at the back |
-| Switch power | Its socket faces the front, behind the slotted wall. The lead runs back over the top of the switch |
-| Raspberry Pi and other network cables | Straight from the switch, out at the back |
+| Mini PC to switch | From the back of the mini PC, through the gap over the switch, then a short loop into a port. Use a slim 0.5 m network cable |
+| Raspberry Pi and other network cables | In through the same gap from the back, or straight in at the front |
+| Switch power | Plugs in at the back, inside the dock |
+| Mini PC power, screen and USB | Straight out at the back |
 
-The comb at the back has ten V-shaped gaps. The pictures use five of them. It is lower than the switch's ports, so it doesn't get in the way. Each gap grips a cable of about 3.5 to 7 mm. Four slots in the middle floor take a strap or zip tie, to hold any spare length.
-
-There is 69 mm behind the mini PC and 52 mm behind the switch. That fits straight plugs and a gentle bend. If your screen cable is thick and stiff, use one with a 90° plug.
+The gap over the switch is 15 mm high, so a normal network plug fits through. The loops in front are drawn with slim cables, about 4 mm thick. Thicker ones need a wider loop.
 
 ## Putting it together
 
-1. Plug the power lead into the switch. Set the switch in the bottom tier with its ports to the back, and lay the lead over the top of it.
-2. Add the middle tier, the mini PC and the red top.
-3. From behind, plug everything in and press each cable that leaves into its own gap.
-
-To take the mini PC out, unplug it, lift it 5 mm and slide it out the front.
+1. Stick a small rubber foot under each corner of the dock. Without them it can slide on a smooth desk when you push a plug in.
+2. From behind, lift the switch about 3 mm over the two low stops and slide it forward until it meets the front corners. Its ports face the front.
+3. Run the network cables through the gap over the switch.
+4. Drop the red cradle in. Its notches fit over four pegs.
+5. Set the mini PC in from above, between the four corners, and plug everything in.
 
 ## What fits
 
@@ -45,23 +42,22 @@ To take the mini PC out, unplug it, lift it 5 mm and slide it out the front.
 | Its power socket | On the side away from the ports | [Version 1 user guide](https://images10.newegg.com/UploadFilesForNewegg/itemintelligence/TP-LINK/TL_SG108_V1_User_Guide_71065041452946245572.pdf) |
 | Minisforum UM760 Slim, without feet | 130 x 126.5 x 50.3 mm | 5.12 x 4.98 x 1.98 in, as listed |
 | Its rubber feet | 4.9 mm tall | Measured off pictures on the [Minisforum page](https://store.minisforum.com/products/minisforum-um760-slim) |
-| Plugs | 25 to 32 mm long outside the socket | Typical sizes, not measured |
+| Plugs | 24 to 30 mm long outside the socket | Typical sizes, not measured |
 
-The switch has 1 mm of room on each side and the mini PC has 0.75 mm. Measure both before printing. The devices and cables in the pictures are stand-ins.
+The switch has 1 mm of room on each side and the mini PC has 0.6 mm. Measure both before printing. The devices and cables in the pictures are stand-ins.
 
 ## Airflow
 
-The mini PC pulls air in from below and blows it out at the back. So its bay has a slotted floor, about 15 mm of space on each side, and 10 mm above. The back is fully open, and a low sill under the PC keeps warm air from going back in.
+The mini PC pulls air in from below and blows it out at the back. The cradle's floor has slanted slots over the open gap above the switch, and the top and back of the mini PC are open.
 
-This is worked out from the size of the openings. Heat has not been tested, so check how warm the mini PC gets in the first few days.
+Heat has not been tested, so check how warm the mini PC gets in the first few days.
 
 ## Files
 
-- `switch-bay.stl`: bottom tier, print in gray.
-- `mini-pc-bay.stl`: middle tier, print in gray.
-- `top-cover.stl`: plain top, print in red.
+- `dock.stl`: the dock, print in gray.
+- `red-cradle.stl`: the cradle, print in red.
 - `assembled-preview.3mf`: everything together, only for looking at.
-- `source/`: editable source for the [3D Builds page](https://claude.ai/artifact/Qd26bqajejQjj1vfwGvVyD). The sizes are the `param` lines at the top of `base.part`, `middle.part` and `cover.part`. The other files are the stand-in devices and cables.
+- `source/`: editable source for the [3D Builds page](https://claude.ai/artifact/Qd26bqajejQjj1vfwGvVyD). The sizes are the `param` lines at the top of `body.part` and `cradle.part`. The other files are the stand-in devices and cables.
 
 ## Print settings
 
@@ -71,10 +67,10 @@ This is worked out from the size of the openings. Heat has not been tested, so c
 | Layer height | 0.2 mm, first layer 0.2 mm |
 | Walls and infill | 3 walls, 15% |
 | Supports | None |
-| Filament | About 330 g gray and 105 g red |
+| Filament | About 150 g gray and 95 g red |
 
-Print the three parts as separate prints, so there is no swap partway through. All files open the right way up.
+Print the two parts as separate prints, so there is no swap partway through. Both files open the right way up.
 
 ## How it turned out
 
-Not printed yet. On the computer, every plug and cable has room. In a simulation with guessed weights, a sideways push of 4 N (about 400 g) at the top did not move the stack. At 7 N and 10 N it slid across the desk and did not tip over.
+Not printed yet. On the computer, every plug and cable has room, the switch slides in and the mini PC lifts out. In a simulation with guessed weights and no rubber feet, a sideways push of 4 N (about 400 g) at the top did not move the dock. At 7 N and 10 N it slid across the desk and did not tip over.

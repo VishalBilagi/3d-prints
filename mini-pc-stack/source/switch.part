@@ -1,6 +1,6 @@
 partdown 2
 part "TP-Link TL-SG108 switch" {
-  use bay = part("base.part")
+  use bay = part("body.part")
   material "1018 steel"
   color "#3d4a58"
   bought

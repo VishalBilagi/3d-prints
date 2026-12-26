@@ -1,24 +1,16 @@
 partdown 2
-part "Network cable, Pi to switch" {
-  use tower = part("base.part")
+part "Network cable, Raspberry Pi" {
+  use dock = part("body.part")
   material "ABS"
-  color "#3f7fbf"
+  color "#2f7fd1"
   bought
-  mass 25 g
-  // rough: a common patch cable. The plug with its boot reaches 25 mm out of the socket. The Pi stands outside the rack
-  param d: length = 5.5 in 3..7 "Network cable, thickness"
-  param bend: length = 14 in 10..30 "Network cable, tightest bend"
-  param reach: length = 25 in 15..40 "Plug and boot, outside the socket"
-
-  let port_z = tower.floor_thick + tower.switch_feet + 14.4
-  let port_y = tower.switch_back
-  let far_x = -49.5
-  let v = formula(n, is: (n - 4.5) * tower.comb_step)
-  let away = tower.out_y + 45
-  cable = tube(along: [[far_x, port_y + reach - 4, port_z], [v(0), tower.comb_back - 8, 12.1], [v(0), away, 12.1], [v(0) + 4, away + 40, 3.5], [v(0) + 10, away + 130, 3.5]], d: d, bend: bend)
-  sketch plug_view on xz(-port_y + 8) { plug = rect(11.4, 8, center: [far_x, port_z]) }
-  plug = extrude(plug_view, 8 + 11, down: true)
-  sketch boot_view on xz(-port_y - 10) { boot = rect(10.5, 8.5, center: [far_x, port_z], corner: 2.5) }
-  boot = extrude(boot_view, reach - 10, down: true)
+  mass 20 g
+  let z0 = dock.pc_low + dock.pc_feet
+  let y0 = dock.pc_back
+  let pz = dock.floor_thick + dock.switch_feet + 14.4
+  let gap = dock.ledge_z - 6
+  sketch b_view on xz(-(dock.switch_front) - -0.4) { shape = rect(10.5, 8.5, center: [-35.36, pz], corner: 2) }
+  b = extrude(b_view, 24)
+  run = tube(along: [[-35.36, dock.switch_front - 22, pz], [-35.36, dock.switch_front - 40, pz], [-33, dock.switch_front - 40, gap], [-22, y0 + 30, gap], [-20, y0 + 62, 3], [-20, y0 + 190, 3]], d: 4, bend: 8.5)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
