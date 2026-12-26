@@ -1,8 +1,8 @@
 partdown 2
-assembly "Mini PC, switch and Pi stack" {
+assembly "Mini PC and switch stack" {
   use base = part("base.part")
   use middle = part("middle.part")
-  use tray = part("tray.part")
+  use cover = part("cover.part")
   use back = part("back.part")
   use switch = part("switch.part")
   use mini_pc = part("mini_pc.part")
@@ -11,21 +11,17 @@ assembly "Mini PC, switch and Pi stack" {
   use pi_network = part("pi_network.part")
   use pc_power = part("pc_power.part")
   use switch_power = part("switch_power.part")
-  use pi_power = part("pi_power.part")
   use hdmi = part("hdmi.part")
   use usb = part("usb.part")
-  use router = assembly("router.asm")
   joint middle_seat = fixed(base.base, middle.base, same_way: true)
-  joint tray_seat = fixed(middle.base, tray.base, same_way: true)
+  joint cover_seat = fixed(middle.base, cover.base, same_way: true)
   joint back_lift = prismatic(base.panel_seat, back.base, limit: 0..150, at: 0, same_way: true)
   joint switch_seat = fixed(base.switch_seat, switch.base, same_way: true)
   joint pc_seat = fixed(middle.pc_seat, mini_pc.base, same_way: true)
-  joint router_seat = fixed(tray.router_seat, router.body.base, same_way: true)
   joint pc_network_lies = fixed(base.base, pc_network.base, same_way: true)
   joint pi_network_lies = fixed(base.base, pi_network.base, same_way: true)
   joint pc_power_lies = fixed(base.base, pc_power.base, same_way: true)
   joint switch_power_lies = fixed(base.base, switch_power.base, same_way: true)
-  joint pi_power_lies = fixed(base.base, pi_power.base, same_way: true)
   joint hdmi_lies = fixed(base.base, hdmi.base, same_way: true)
   joint usb_lies = fixed(base.base, usb.base, same_way: true)
 }

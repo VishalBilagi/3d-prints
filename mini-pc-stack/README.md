@@ -2,38 +2,37 @@
 tags: [electronics, desk, two-color]
 ---
 
-# Mini PC, switch and Pi stack
+# Mini PC and switch stack
 
-![Gray and red rack seen from the front. The mini PC looks out of the middle, the Raspberry Pi router box sits on the red top, and no cables show](mini-pc-stack.png)
+![Low gray rack with a plain red top, seen from the front. A dark mini PC looks out of the upper half, the lower half is closed with slim slots, and no cables show](mini-pc-stack.png)
 
-![The rack from behind with its back panel off. Short blue network cables loop from the mini PC and the Pi down to the switch, and the power, screen and USB cables run down into a comb at desk level](cables-inside.png)
+![The rack from behind with its back panel off. A short blue network cable loops from the mini PC down to the switch, and five cables run out through a comb at desk level](cables-inside.png)
 
 ![The rack from behind with the red back panel on. Five cables leave side by side through the comb at the bottom](mini-pc-stack-back.png)
 
-![The rack pulled apart: switch bay, mini PC bay, red tray, router box and back panel](how-it-stacks.png)
+![The rack pulled apart: switch bay, mini PC bay, red top and back panel](how-it-stacks.png)
 
-170 x 206 mm and 124 mm tall, in four parts. With the [Raspberry Pi 5 router](../pi-router/) on top it is 171 mm tall, or 197 mm with the antennas up.
+170 x 206 mm and 119 mm tall, in four parts. It holds a TP-Link TL-SG108 switch with a Minisforum UM760 Slim mini PC above it.
 
-All the cables run in a closed space behind the devices and leave through one row at the back, at desk level. From the bottom up, the rack holds a TP-Link TL-SG108 switch, a Minisforum UM760 Slim mini PC and the router box. The tiers drop into each other, with no screws or glue.
+All the cables run in a closed space behind the devices and leave through one row at the back, at desk level. The tiers drop into each other, with no screws or glue.
 
 ## Where the cables go
 
 | Cable | Route |
 |---|---|
 | Mini PC to switch | A short loop inside. Use a 30 cm network cable |
-| Pi to switch | Down through a notch in the red tray. Use a 50 cm network cable |
-| Pi power | Down through the other notch, then out at the back |
 | Mini PC power, screen and USB | Straight down, then out at the back |
 | Switch power | Its socket faces the front, behind the slotted wall. The lead runs back over the top of the switch |
+| Raspberry Pi and other network cables | Straight from the switch, out at the back |
 
-The comb at the back has ten V-shaped gaps, so there are five to spare. Each gap grips a cable of about 3.5 to 7 mm. Four slots in the middle floor take a strap or zip tie, to hold any spare length.
+The comb at the back has ten V-shaped gaps. The pictures use five of them. Each gap grips a cable of about 3.5 to 7 mm. Four slots in the middle floor take a strap or zip tie, to hold any spare length.
 
 There is 68 mm behind the mini PC and 51 mm behind the switch. That fits straight plugs and a gentle bend. If your screen cable is thick and stiff, use one with a 90° plug.
 
 ## Putting it together
 
 1. Plug the power lead into the switch. Set the switch in the bottom tier with its ports to the back, and lay the lead over the top of it.
-2. Add the middle tier, the mini PC, the red tray and the router box.
+2. Add the middle tier, the mini PC and the red top.
 3. From behind, plug everything in and press each cable that leaves into its own gap.
 4. Slide the back panel down in its grooves. To open it again, pull it up by the handle. Nothing has to be unplugged.
 
@@ -47,8 +46,7 @@ To take the mini PC out, unplug it, lift it 5 mm and slide it out the front.
 | Its power socket | On the side away from the ports | [Version 1 user guide](https://images10.newegg.com/UploadFilesForNewegg/itemintelligence/TP-LINK/TL_SG108_V1_User_Guide_71065041452946245572.pdf) |
 | Minisforum UM760 Slim, without feet | 130 x 126.5 x 50.3 mm | 5.12 x 4.98 x 1.98 in, as listed |
 | Its rubber feet | 4.9 mm tall | Measured off pictures on the [Minisforum page](https://store.minisforum.com/products/minisforum-um760-slim) |
-| Router box | 145 x 79 mm | [Its own folder](../pi-router/) |
-| Plugs | 24 to 32 mm long outside the socket | Typical sizes, not measured |
+| Plugs | 25 to 32 mm long outside the socket | Typical sizes, not measured |
 
 The switch has 1 mm of room on each side and the mini PC has 0.75 mm. Measure both before printing. The devices and cables in the pictures are stand-ins.
 
@@ -62,10 +60,10 @@ This is worked out from the size of the openings. Heat has not been tested, so c
 
 - `switch-bay.stl`: bottom tier, print in gray.
 - `mini-pc-bay.stl`: middle tier, print in gray.
-- `pi-tray.stl`: top tray, print in red.
+- `top-cover.stl`: plain top, print in red.
 - `back-panel.stl`: sliding back, print in red.
 - `assembled-preview.3mf`: everything together, only for looking at.
-- `source/`: editable source for the [3D Builds page](https://claude.ai/artifact/Qd26bqajejQjj1vfwGvVyD). The sizes are the `param` lines at the top of `base.part`, `middle.part`, `tray.part` and `back.part`. The other files are the stand-in devices and cables.
+- `source/`: editable source for the [3D Builds page](https://claude.ai/artifact/Qd26bqajejQjj1vfwGvVyD). The sizes are the `param` lines at the top of `base.part`, `middle.part`, `cover.part` and `back.part`. The other files are the stand-in devices and cables.
 
 ## Print settings
 
@@ -81,4 +79,4 @@ Print the four parts as separate prints, so there is no swap partway through. Al
 
 ## How it turned out
 
-Not printed yet. On the computer, every plug and cable has room, and the back panel slides past all of them. In a simulation with guessed weights, a sideways push of 7 N (about 700 g) at the top did not move the stack. At 10 N it slid across the desk and did not tip over.
+Not printed yet. On the computer, every plug and cable has room, and the back panel slides past all of them. In a simulation with guessed weights, a sideways push of 4 N (about 400 g) at the top did not move the stack. At 7 N and 10 N it slid across the desk and did not tip over.

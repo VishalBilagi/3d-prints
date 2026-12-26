@@ -2,7 +2,7 @@ partdown 2
 part "Back panel" {
   use tower = part("base.part")
   use middle = part("middle.part")
-  use tray = part("tray.part")
+  use cover = part("cover.part")
   material "PETG"
   color "#b3261e"
   made by print(walls: 3, infill: 15)
@@ -12,7 +12,7 @@ part "Back panel" {
 
   // Drawn flat, as it prints: x across, y up the rack
   let wide = 2 * (tower.groove_x - slack)
-  let tall = tray.top_z - 0.3 - tower.floor_thick
+  let tall = cover.top_z - 0.3 - tower.floor_thick
   let exit_wide = tower.comb_wide + 3
   let exit_tall = tower.comb_tall + 1.5
   sketch plan on xy {
@@ -25,7 +25,7 @@ part "Back panel" {
 
   // Slim slots let the warm air out, and a wide one is the handle
   let slot_low = exit_tall + 7
-  let handle_y = tall - tray.thick - 13
+  let handle_y = tall - cover.thick - 13
   let slot_high = handle_y - 14
   sketch slot_plan on xy(tower.panel_thick) {
     slots = repeat(slot(from: [0, slot_low + tower.slim / 2], to: [0, slot_high - tower.slim / 2], width: tower.slim), at: row(from: [-7 * tower.step, 0], to: [7 * tower.step, 0], count: 15))

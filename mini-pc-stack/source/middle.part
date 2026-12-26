@@ -60,7 +60,7 @@ part "Mini PC bay" {
   // Soft shadow line between tiers
   foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.5)
 
-  // Tongues for the tray, and pockets for the tongues below
+  // Tongues for the cover, and pockets for the tongues below
   sketch tongue_plan on xy(rim - 1) { tongues = repeat(rect(tower.tongue_wide, tower.tongue_long, corner: 0.8), at: tower.tongue_at) }
   tongues = extrude(tongue_plan, tower.tongue_tall + 1)
   tongue_tips = chamfer(edges(tongues.top, tongues.sides), 0.6)
