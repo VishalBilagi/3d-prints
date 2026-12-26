@@ -3,7 +3,6 @@ assembly "Mini PC and switch stack" {
   use base = part("base.part")
   use middle = part("middle.part")
   use cover = part("cover.part")
-  use back = part("back.part")
   use switch = part("switch.part")
   use mini_pc = part("mini_pc.part")
   // Stand-ins for the cables, to check that every plug and bend has room
@@ -15,7 +14,6 @@ assembly "Mini PC and switch stack" {
   use usb = part("usb.part")
   joint middle_seat = fixed(base.base, middle.base, same_way: true)
   joint cover_seat = fixed(middle.base, cover.base, same_way: true)
-  joint back_lift = prismatic(base.panel_seat, back.base, limit: 0..150, at: 0, same_way: true)
   joint switch_seat = fixed(base.switch_seat, switch.base, same_way: true)
   joint pc_seat = fixed(middle.pc_seat, mini_pc.base, same_way: true)
   joint pc_network_lies = fixed(base.base, pc_network.base, same_way: true)

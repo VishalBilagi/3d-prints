@@ -15,7 +15,7 @@ part "Network cable, Pi to switch" {
   let far_x = -49.5
   let v = formula(n, is: (n - 4.5) * tower.comb_step)
   let away = tower.out_y + 45
-  cable = tube(along: [[far_x, port_y + reach - 4, port_z], [v(0), tower.comb_back - 8, 18], [v(0), away, 18], [v(0) + 4, away + 40, 3.5], [v(0) + 10, away + 130, 3.5]], d: d, bend: bend)
+  cable = tube(along: [[far_x, port_y + reach - 4, port_z], [v(0), tower.comb_back - 8, 12.1], [v(0), away, 12.1], [v(0) + 4, away + 40, 3.5], [v(0) + 10, away + 130, 3.5]], d: d, bend: bend)
   sketch plug_view on xz(-port_y + 8) { plug = rect(11.4, 8, center: [far_x, port_z]) }
   plug = extrude(plug_view, 8 + 11, down: true)
   sketch boot_view on xz(-port_y - 10) { boot = rect(10.5, 8.5, center: [far_x, port_z], corner: 2.5) }

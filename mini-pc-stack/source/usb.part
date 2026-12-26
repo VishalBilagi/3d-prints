@@ -17,6 +17,6 @@ part "USB cable" {
   usb_plug = extrude(usb_plug_view, 9, down: true)
   sketch usb_boot_view on xz(-y0 - 0.5) { boot = rect(15.5, 7.5, center: [usb_x, usb_z], corner: 2.5) }
   usb_boot = extrude(usb_boot_view, 29.5, down: true)
-  usb_cable = tube(along: [[usb_x, y0 + 26, usb_z], [usb_x, 76, usb_z], [v(3), 74, 15.5], [v(3), away, 15.5], [v(3) + 4, away + 40, 3], [v(3) + 20, away + 130, 3]], d: 4.5, bend: 12)
+  usb_cable = tube(along: [[usb_x, y0 + 26, usb_z], [usb_x, 76, usb_z], [v(3), 74, 10.7], [v(3), away, 10.7], [v(3) + 4, away + 40, 3], [v(3) + 20, away + 130, 3]], d: 4.5, bend: 12)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

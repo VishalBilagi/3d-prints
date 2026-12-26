@@ -67,10 +67,6 @@ part "Mini PC bay" {
   sketch pocket_plan on plate.bottom { pockets = repeat(rect(tower.tongue_wide + 0.6, tower.tongue_long + 0.8, corner: 1), at: tower.tongue_at) }
   pockets = cut(pocket_plan, depth: tower.tongue_tall + 0.6)
 
-  // Grooves for the back panel, in line with those below
-  sketch groove_plan on xy(rim + 1) { grooves = rect(2 * tower.groove_x, tower.groove, center: [0, (tower.groove_front + tower.groove_back) / 2]) }
-  grooves = cut(groove_plan, depth: rim + 2 - z0)
-
   // Slim side slots, in line with the tier below
   let slot_low = floor_top + 5.5
   let slot_high = rim - 7

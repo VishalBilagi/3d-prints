@@ -17,6 +17,6 @@ part "Power cable, mini PC" {
   pc_plug = extrude(pc_plug_view, 8, down: true)
   sketch pc_boot_view on xz(-pc_y - 0.5) { boot = circle(d: 10.5, center: [pc_x, pc_z]) }
   pc_boot = extrude(pc_boot_view, 29.5, down: true)
-  pc_lead = tube(along: [[pc_x, pc_y + 26, pc_z], [pc_x, 79, pc_z], [v(7), 77, 16.5], [v(7), away, 16.5], [v(7) + 4, away + 40, desk], [v(7) + 30, away + 130, desk]], d: 5, bend: 14)
+  pc_lead = tube(along: [[pc_x, pc_y + 26, pc_z], [pc_x, 79, pc_z], [v(7), 77, 11.3], [v(7), away, 11.3], [v(7) + 4, away + 40, desk], [v(7) + 30, away + 130, desk]], d: 5, bend: 14)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

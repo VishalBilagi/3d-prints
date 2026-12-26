@@ -12,11 +12,7 @@ part "Top cover" {
   let z0 = middle.rim
   let top_z = z0 + thick
 
-  // The back panel slides up past a notch in the back edge
-  sketch cover_plan on xy(z0) {
-    panel_gap = rect(2 * tower.groove_x, 20, center: [0, tower.groove_front + 10])
-    outline = rect(2 * tower.out_x, tower.deep, corner: [tower.corner, tower.corner, 3, 3]) - panel_gap
-  }
+  sketch cover_plan on xy(z0) { outline = rect(2 * tower.out_x, tower.deep, corner: [tower.corner, tower.corner, 3, 3]) }
   plate = extrude(cover_plan, thick)
   top_edge = chamfer(edges(plate.top, plate.sides), 1.4)
   foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.5)

@@ -16,7 +16,7 @@ part "Switch bay" {
   param plug_room: length = 42 in 30..60 "Room in front for the switch's power plug"
   param wall: length = 5 in 4..7 "Wall thickness"
   param floor_thick: length = 4 in 3..6 "Floor thickness"
-  param deep: length = 206 in 200..230 "Tower, front to back"
+  param deep: length = 200 in 195..230 "Tower, front to back"
 
   let in_x = switch_wide / 2 + side_gap
   let out_x = in_x + wall
@@ -27,12 +27,8 @@ part "Switch bay" {
   let switch_front = -out_y + wall + plug_room
   let switch_back = switch_front + switch_deep
 
-  // The back panel slides down in grooves, just inside the back edge
-  let panel_thick = 3
-  let groove = panel_thick + 0.6
-  let groove_back = out_y - 3.2
-  let groove_front = groove_back - groove
-  let groove_x = in_x + 0.3
+  // The back is open, so every port is in reach. Cables turn inside this line
+  let cable_line = out_y - 4
   let lip_x = in_x - 3
   // why: thicker beside the cable space, which has no floor to stiffen it one tier up
   let lip_front = switch_back + 6
@@ -62,14 +58,15 @@ part "Switch bay" {
   sides = extrude(wall_plan, rim - floor_thick + 1)
 
   // Cable comb: every cable leaves through its own V, which grips it
+  // why: lower than the switch's sockets, so they can be seen and reached over it
   let comb_step = 11.5
   let comb_count = 10
   let comb_wide = comb_step * comb_count + 3.5
-  let comb_tall = 21
-  let comb_back = groove_front - 0.5
+  let comb_tall = 12
+  let comb_back = out_y - 1.5
   sketch comb_view on xz(-comb_back) {
     block = rect(comb_wide, comb_tall + 1, center: [0, floor_thick - 1 + (comb_tall + 1) / 2])
-    vees = repeat(polygon([[-1.5, 7], [1.5, 7], [4, floor_thick + comb_tall], [4, 40], [-4, 40], [-4, floor_thick + comb_tall]]), at: row(from: [-comb_step * (comb_count - 1) / 2, 0], to: [comb_step * (comb_count - 1) / 2, 0], count: comb_count))
+    vees = repeat(polygon([[-1.5, floor_thick + 2], [1.5, floor_thick + 2], [4, floor_thick + comb_tall], [4, 40], [-4, 40], [-4, floor_thick + comb_tall]]), at: row(from: [-comb_step * (comb_count - 1) / 2, 0], to: [comb_step * (comb_count - 1) / 2, 0], count: comb_count))
     comb = block - vees
   }
   comb = extrude(comb_view, 5)
@@ -81,10 +78,6 @@ part "Switch bay" {
   sketch tongue_plan on xy(rim - 1) { tongues = repeat(rect(tongue_wide, tongue_long, corner: 0.8), at: tongue_at) }
   tongues = extrude(tongue_plan, tongue_tall + 1)
   tongue_tips = chamfer(edges(tongues.top, tongues.sides), 0.6)
-
-  // Grooves for the back panel
-  sketch groove_plan on xy(rim + 1) { grooves = rect(2 * groove_x, groove, center: [0, (groove_front + groove_back) / 2]) }
-  grooves = cut(groove_plan, depth: rim + 1 - floor_thick)
 
   // Slim slots in the sides and the front. The back third is solid, to hide the cables
   let slot_low = floor_thick + 5.5
@@ -107,6 +100,5 @@ part "Switch bay" {
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
   // why: the switch is turned around, so its ports face the back
   frame switch_seat = place(origin: [0, (switch_front + switch_back) / 2, floor_thick + switch_feet], z: [0, 0, 1], x: [-1, 0, 0])
-  frame panel_seat = place(origin: [0, (groove_front + groove_back - panel_thick) / 2, floor_thick], z: [0, 0, 1], x: [-1, 0, 0])
   frame print_bed = place(plate.bottom, at: [0, 0])
 }

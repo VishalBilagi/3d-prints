@@ -13,7 +13,7 @@ part "Network cable, mini PC to switch" {
 
   let port_z = tower.floor_thick + tower.switch_feet + 14.4
   let port_y = tower.switch_back
-  let turn_y = tower.groove_front - d / 2 - 1.5
+  let turn_y = tower.cable_line - d / 2 - 1.5
   let pc_x = 23
   let pc_z = middle.floor_top + middle.pc_feet + 15.2
   let pc_y = middle.pc_back

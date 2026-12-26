@@ -18,6 +18,6 @@ part "Screen cable" {
   hdmi_plug = extrude(hdmi_plug_view, 9, down: true)
   sketch hdmi_boot_view on xz(-y0 - 0.5) { boot = rect(19, 9.5, center: [hdmi_x, hdmi_z], corner: 2.5) }
   hdmi_boot = extrude(hdmi_boot_view, 31.5, down: true)
-  hdmi_cable = tube(along: [[hdmi_x, y0 + 28, hdmi_z], [hdmi_x, 78.5, hdmi_z], [v(4), 74, 18], [v(4), away, 18], [v(4) + 4, away + 40, 3.5], [v(4) + 25, away + 130, 3.5]], d: hdmi_d, bend: 16)
+  hdmi_cable = tube(along: [[hdmi_x, y0 + 28, hdmi_z], [hdmi_x, 78.5, hdmi_z], [v(4), 74, 12.1], [v(4), away, 12.1], [v(4) + 4, away + 40, 3.5], [v(4) + 25, away + 130, 3.5]], d: hdmi_d, bend: 16)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
