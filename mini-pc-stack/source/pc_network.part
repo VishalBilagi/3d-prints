@@ -8,11 +8,11 @@ part "Network cable, mini PC to switch" {
   let z0 = dock.pc_low + dock.pc_feet
   let y0 = dock.pc_back
   let pz = dock.floor_thick + dock.switch_feet + 14.4
-  let gap = dock.ledge_z - 6
+  let gap = dock.ledge_z - 5
   sketch a_view on xz(-(y0) - 0.4) { shape = rect(10.5, 8.5, center: [23, z0 + 15.2], corner: 2) }
   a = extrude(a_view, 24, down: true)
   sketch b_view on xz(-(dock.switch_front) - -0.4) { shape = rect(10.5, 8.5, center: [21.2, pz], corner: 2) }
   b = extrude(b_view, 24)
-  run = tube(along: [[23, y0 + 22, z0 + 15.2], [23, y0 + 40, z0 + 15.2], [23, y0 + 40, gap], [23, dock.switch_front - 40, gap], [21.2, dock.switch_front - 40, pz], [21.2, dock.switch_front - 22, pz]], d: 4, bend: 8.5)
+  run = tube(along: [[23, y0 + 22, z0 + 15.2], [23, y0 + 40, z0 + 15.2], [23, y0 + 40, gap], [36, dock.switch_front - 40, gap], [21.2, dock.switch_front - 40, pz], [21.2, dock.switch_front - 22, pz]], d: 4, bend: 8.5)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

@@ -8,9 +8,9 @@ part "Network cable, Raspberry Pi" {
   let z0 = dock.pc_low + dock.pc_feet
   let y0 = dock.pc_back
   let pz = dock.floor_thick + dock.switch_feet + 14.4
-  let gap = dock.ledge_z - 6
+  let gap = dock.ledge_z - 5
   sketch b_view on xz(-(dock.switch_front) - -0.4) { shape = rect(10.5, 8.5, center: [-35.36, pz], corner: 2) }
   b = extrude(b_view, 24)
-  run = tube(along: [[-35.36, dock.switch_front - 22, pz], [-35.36, dock.switch_front - 40, pz], [-33, dock.switch_front - 40, gap], [-22, y0 + 30, gap], [-20, y0 + 62, 3], [-20, y0 + 190, 3]], d: 4, bend: 8.5)
+  run = tube(along: [[-35.36, dock.switch_front - 22, pz], [-35.36, dock.switch_front - 40, pz], [-21, dock.switch_front - 40, gap], [-21, y0 + 30, gap], [-20, y0 + 62, 3], [-20, y0 + 190, 3]], d: 4, bend: 8.5)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

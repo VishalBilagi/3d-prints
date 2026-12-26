@@ -1,7 +1,7 @@
 partdown 2
-assembly "Mini PC and switch dock" {
+assembly "Mini PC and switch box" {
   use body = part("body.part")
-  use cradle = part("cradle.part")
+  use tray = part("tray.part")
   use switch = part("switch.part")
   use mini_pc = part("mini_pc.part")
   use pc_network = part("pc_network.part")
@@ -10,7 +10,7 @@ assembly "Mini PC and switch dock" {
   use switch_power = part("switch_power.part")
   use hdmi = part("hdmi.part")
   use usb = part("usb.part")
-  joint cradle_seat = fixed(body.base, cradle.base, same_way: true)
+  joint tray_seat = fixed(body.base, tray.base, same_way: true)
   joint switch_seat = fixed(body.switch_seat, switch.base, same_way: true)
   joint pc_seat = fixed(body.pc_seat, mini_pc.base, same_way: true)
   joint pc_network_lies = fixed(body.base, pc_network.base, same_way: true)

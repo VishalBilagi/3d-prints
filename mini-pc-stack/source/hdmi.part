@@ -8,7 +8,7 @@ part "Screen cable" {
   let z0 = dock.pc_low + dock.pc_feet
   let y0 = dock.pc_back
   let pz = dock.floor_thick + dock.switch_feet + 14.4
-  let gap = dock.ledge_z - 6
+  let gap = dock.ledge_z - 5
   sketch a_view on xz(-(y0) - 0.4) { shape = rect(19, 9.5, center: [-2.6, z0 + 19], corner: 2) }
   a = extrude(a_view, 30, down: true)
   run = tube(along: [[-2.6, y0 + 28, z0 + 19], [-2.6, y0 + 52, z0 + 19], [-1.56, y0 + 68, 2.95], [0, y0 + 190, 2.95]], d: 5.5, bend: 16)

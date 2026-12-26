@@ -8,7 +8,7 @@ part "Power cable, switch" {
   let z0 = dock.pc_low + dock.pc_feet
   let y0 = dock.pc_back
   let pz = dock.floor_thick + dock.switch_feet + 14.4
-  let gap = dock.ledge_z - 6
+  let gap = dock.ledge_z - 5
   sketch a_view on xz(-(dock.switch_back) - 0.4) { shape = rect(9, 9, center: [-59, pz - 1.9], corner: 3) }
   a = extrude(a_view, 26, down: true)
   run = tube(along: [[-59, dock.switch_back + 24, pz - 1.9], [-59, y0 + 14, pz - 1.9], [-59, y0 + 40, 2.5], [-62, y0 + 190, 2.5]], d: 3.5, bend: 14)

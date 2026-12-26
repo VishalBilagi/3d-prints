@@ -1,0 +1,29 @@
+partdown 2
+part "Top" {
+  use box = part("body.part")
+  material "PETG"
+  color "#8f9398"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  param play: length = 0.3 in 0.2..0.6 "Gap between the top and the box"
+  param pc_gap: length = 0.6 in 0.3..1.5 "Gap around the mini PC"
+  let half = box.in_x - play
+  let z0 = box.ledge_z
+
+  // A plain slab, flush with the box, with one pocket for the mini PC
+  sketch plan on xy(z0) { slab = rect(2 * half, box.deep) }
+  slab = extrude(plan, box.top_z - z0)
+  sketch pocket_plan on xy(box.top_z) { pocket = rect(box.pc_wide + 2 * pc_gap, box.pc_deep + 2 * pc_gap, center: [0, box.pc_y], corner: 6) }
+  pocket = cut(pocket_plan, depth: box.top_z - box.floor_top)
+
+  // The fan breathes in through plain slots, from the gap over the switch
+  sketch vent_plan on xy(box.floor_top) { slots = repeat(rect(6, 78), at: row(from: [-45, box.pc_y], to: [45, box.pc_y], count: 10)) }
+  vents = cut(vent_plan, depth: 3)
+
+  sketch notch_plan on xy(z0 + 2.8) { notches = repeat(rect(9, 10.8), at: [[-half, -45], [half, -45], [-half, 45], [half, 45]]) }
+  notches = cut(notch_plan, depth: 3)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(slab.bottom, at: [0, 0])
+}

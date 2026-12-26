@@ -8,7 +8,7 @@ part "Power cable, mini PC" {
   let z0 = dock.pc_low + dock.pc_feet
   let y0 = dock.pc_back
   let pz = dock.floor_thick + dock.switch_feet + 14.4
-  let gap = dock.ledge_z - 6
+  let gap = dock.ledge_z - 5
   sketch a_view on xz(-(y0) - 0.4) { shape = rect(10, 10, center: [46.6, z0 + 16], corner: 2) }
   a = extrude(a_view, 28, down: true)
   run = tube(along: [[46.6, y0 + 26, z0 + 16], [46.6, y0 + 48, z0 + 16], [41.56, y0 + 64, 2.7], [34, y0 + 190, 2.7]], d: 5, bend: 14)

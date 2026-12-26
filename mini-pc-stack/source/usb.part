@@ -8,7 +8,7 @@ part "USB cable" {
   let z0 = dock.pc_low + dock.pc_feet
   let y0 = dock.pc_back
   let pz = dock.floor_thick + dock.switch_feet + 14.4
-  let gap = dock.ledge_z - 6
+  let gap = dock.ledge_z - 5
   sketch a_view on xz(-(y0) - 0.4) { shape = rect(15.5, 7.5, center: [-44.6, z0 + 17.8], corner: 2) }
   a = extrude(a_view, 28, down: true)
   run = tube(along: [[-44.6, y0 + 26, z0 + 17.8], [-44.6, y0 + 46, z0 + 17.8], [-43.160000000000004, y0 + 62, 2.45], [-41, y0 + 190, 2.45]], d: 4.5, bend: 12)
