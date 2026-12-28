@@ -1,0 +1,20 @@
+partdown 2
+part "USB cable" {
+  material "ABS"
+  color "#d5d8dc"
+  bought
+  mass 20 g
+  use side = part("side.part")
+  use sw = part("switch_unit.part")
+  use pc = part("pc_unit.part")
+  let sz = 2 * side.u + sw.dev_low
+  let sf = sw.dev_front
+  let sb = sw.dev_back
+  let pz = pc.dev_low
+  let pb = pc.dev_back
+  let desk = -8
+  sketch a_view on xz(-(pb) - 0.4) { shape = rect(15.5, 7.5, center: [-44.6, pz + 17.8], corner: 2) }
+  a = extrude(a_view, 28, down: true)
+  run = tube(along: [[-44.6, pb + 26, pz + 17.8], [-44.6, 114, pz + 17.8], [-40.3, 136, desk + 2.45], [-36, 250, desk + 2.45]], d: 4.5, bend: 12)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

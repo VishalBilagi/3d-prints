@@ -1,0 +1,31 @@
+partdown 2
+part "Top" {
+  use side = part("side.part")
+  material "PETG"
+  color "#8f9398"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  let skin = 3
+  let rib = 10
+  let wide = 252
+  let long = side.deep + 8
+
+  // Drawn with its outer face down, the way it prints. The rack holds it turned over. The ribs inside keep it from sagging
+  sketch plan on xy(-skin - rib) { plate = rect(wide, long, corner: 2) }
+  plate = extrude(plan, skin)
+  sketch rib_plan on xy(-skin - rib) { ribs = rect(wide, long, corner: 2) - rect(222, long - 16, corner: 4) + repeat(rect(230, 5), at: row(from: [0, -60], to: [0, 60], count: 4)) }
+  ribs = extrude(rib_plan, skin + rib)
+
+  let bolt_at = [[-side.bolt_x, -side.bolt_y], [side.bolt_x, -side.bolt_y], [-side.bolt_x, side.bolt_y], [side.bolt_x, side.bolt_y]]
+  bolts = hole(ribs.top, at: bolt_at, d: 7)
+  // why: 4 to 6 mm of plastic under each screw head suits an M6 x 20 screw
+  let grip = 6
+  sketch head_plan on xy(-grip) { heads = repeat(circle(d: 10.9), at: bolt_at) }
+  heads = cut(head_plan, depth: skin + rib - grip + 1)
+  soft_edge = chamfer(edges(plate.bottom, plate.sides), 1)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame turned = place(origin: [0, 0, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

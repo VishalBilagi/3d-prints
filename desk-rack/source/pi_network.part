@@ -1,0 +1,20 @@
+partdown 2
+part "Network cable, Raspberry Pi" {
+  material "ABS"
+  color "#2f7fd1"
+  bought
+  mass 20 g
+  use side = part("side.part")
+  use sw = part("switch_unit.part")
+  use pc = part("pc_unit.part")
+  let sz = 2 * side.u + sw.dev_low
+  let sf = sw.dev_front
+  let sb = sw.dev_back
+  let pz = pc.dev_low
+  let pb = pc.dev_back
+  let desk = -8
+  sketch b_view on xz(-(sf) - -0.4) { shape = rect(10.5, 8.5, center: [-49.5, sz + 14.4], corner: 2) }
+  b = extrude(b_view, 24)
+  run = tube(along: [[-49.5, sf - 22, sz + 14.4], [-49.5, sf - 38, sz + 14.4], [-97, sf - 38, sz + 12], [-97, 118, sz + 12], [-92, 150, desk + 2.5], [-84, 250, desk + 2.5]], d: 4.5, bend: 12)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

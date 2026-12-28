@@ -1,0 +1,58 @@
+partdown 2
+part "Side frame" {
+  material "PETG"
+  color "#8f9398"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  param units: count = 4 in 2..5 "Height in rack units (U)"
+  param deep: length = 200 in 160..240 "Rack, front to back"
+
+  // The 10-inch rack standard: 1U is 44.45 mm, holes are 236.525 mm apart, panels are 254 mm wide
+  let u = 44.45
+  let tall = units * u
+  let hole_x = 236.525 / 2
+  let in_x = 111
+  let out_x = 127
+  let post = 18
+  let bar = 12
+  let bolt_x = 118
+  let bolt_y = 60
+
+  // Two posts and two bars, printed flat. Left and right are the same print
+  sketch ladder_view on yz(in_x) { ladder = rect(deep, tall, center: [0, tall / 2]) - rect(deep - 2 * post, tall - 2 * bar, center: [0, tall / 2], corner: 4) }
+  ladder = extrude(ladder_view, out_x - in_x)
+
+  // Rack holes, three to a unit, front and back
+  sketch hole_view on xz(deep / 2) {
+    low = repeat(circle(d: 6.6), at: row(from: [hole_x, 6.35], to: [hole_x, 6.35 + (units - 1) * u], count: units))
+    mid = repeat(circle(d: 6.6), at: row(from: [hole_x, 22.225], to: [hole_x, 22.225 + (units - 1) * u], count: units))
+    high = repeat(circle(d: 6.6), at: row(from: [hole_x, 38.1], to: [hole_x, 38.1 + (units - 1) * u], count: units))
+  }
+  holes = cut(hole_view, depth: deep + 2)
+
+  // A slot behind each hole takes a plain M6 nut and keeps it from turning
+  let nut_wide = 10.3
+  let nut_thick = 5.5
+  let nut_y = deep / 2 - 6 - nut_thick / 2
+  sketch nut_view on yz(in_x) {
+    front_low = repeat(rect(nut_thick, nut_wide), at: row(from: [-nut_y, 6.35], to: [-nut_y, 6.35 + (units - 1) * u], count: units))
+    front_mid = repeat(rect(nut_thick, nut_wide), at: row(from: [-nut_y, 22.225], to: [-nut_y, 22.225 + (units - 1) * u], count: units))
+    front_high = repeat(rect(nut_thick, nut_wide), at: row(from: [-nut_y, 38.1], to: [-nut_y, 38.1 + (units - 1) * u], count: units))
+    back_low = repeat(rect(nut_thick, nut_wide), at: row(from: [nut_y, 6.35], to: [nut_y, 6.35 + (units - 1) * u], count: units))
+    back_mid = repeat(rect(nut_thick, nut_wide), at: row(from: [nut_y, 22.225], to: [nut_y, 22.225 + (units - 1) * u], count: units))
+    back_high = repeat(rect(nut_thick, nut_wide), at: row(from: [nut_y, 38.1], to: [nut_y, 38.1 + (units - 1) * u], count: units))
+    bar_slots = repeat(rect(nut_wide, nut_thick), at: [[-bolt_y, 2.6 + nut_thick / 2], [bolt_y, 2.6 + nut_thick / 2], [-bolt_y, tall - 2.6 - nut_thick / 2], [bolt_y, tall - 2.6 - nut_thick / 2]])
+  }
+  nut_slots = cut(nut_view, depth: 2 * (hole_x - in_x + 6), both: true)
+
+  // Upright holes join the top, the bottom, or another pair of sides
+  sketch bolt_plan on xy(tall + 1) { bolts = repeat(circle(d: 6.6), at: [[bolt_x, -bolt_y], [bolt_x, bolt_y]]) }
+  bolts = cut(bolt_plan, depth: tall + 2)
+
+  corner_edges = chamfer(edges(ladder.end, ladder.sides), 0.8)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame top = place(origin: [0, 0, tall], z: [0, 0, 1])
+  frame print_bed = place(ladder.end, at: [0, 0])
+}

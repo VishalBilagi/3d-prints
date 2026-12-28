@@ -1,0 +1,20 @@
+partdown 2
+part "Screen cable" {
+  material "ABS"
+  color "#d5d8dc"
+  bought
+  mass 20 g
+  use side = part("side.part")
+  use sw = part("switch_unit.part")
+  use pc = part("pc_unit.part")
+  let sz = 2 * side.u + sw.dev_low
+  let sf = sw.dev_front
+  let sb = sw.dev_back
+  let pz = pc.dev_low
+  let pb = pc.dev_back
+  let desk = -8
+  sketch a_view on xz(-(pb) - 0.4) { shape = rect(19, 9.5, center: [-2.6, pz + 19], corner: 2) }
+  a = extrude(a_view, 30, down: true)
+  run = tube(along: [[-2.6, pb + 28, pz + 19], [-2.6, 114, pz + 19], [-0.30000000000000004, 136, desk + 2.95], [2, 250, desk + 2.95]], d: 5.5, bend: 12)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

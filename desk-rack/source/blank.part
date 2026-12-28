@@ -1,0 +1,26 @@
+partdown 2
+part "Blank plate" {
+  use side = part("side.part")
+  material "PETG"
+  color "#8f9398"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  param units: count = 1 in 1..2 "Height in rack units (U)"
+
+  // A standard front plate, printed face down. It fits any 10-inch rack
+  let tall = units * side.u
+  let skin = 5
+  let face = -side.deep / 2 - skin
+  let slot_z = [6.35, tall - 6.35]
+  sketch plate_view on xz(-face) {
+    outline = rect(254, tall - 0.8, center: [0, tall / 2], corner: 1.5)
+    screw_slots = repeat(slot(from: [-1.5, 0], to: [1.5, 0], width: 6.8), at: [[-side.hole_x, 6.35], [side.hole_x, 6.35], [-side.hole_x, tall - 6.35], [side.hole_x, tall - 6.35]])
+    plate = outline - screw_slots
+  }
+  plate = extrude(plate_view, skin, down: true)
+
+  front_edge = chamfer(edges(plate.start, plate.sides), 0.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.start, at: [0, 0])
+}

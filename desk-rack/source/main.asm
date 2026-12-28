@@ -1,0 +1,35 @@
+partdown 2
+assembly "Desk rack" {
+  param pc_at: count = 1 in 1..3 "Mini PC, lowest slot"
+  param switch_at: count = 3 in 1..4 "Switch, slot"
+  param blank_at: count = 4 in 1..4 "Blank plate, slot"
+  use bottom = part("bottom.part")
+  use right = part("side.part")
+  use left = part("side.part")
+  use top = part("top.part")
+  use pc_unit = part("pc_unit.part")
+  use switch_unit = part("switch_unit.part")
+  use blank = part("blank.part")
+  use mini_pc = part("mini_pc.part")
+  use switch = part("switch.part")
+  use pc_network = part("pc_network.part")
+  use pi_network = part("pi_network.part")
+  use pc_power = part("pc_power.part")
+  use switch_power = part("switch_power.part")
+  use hdmi = part("hdmi.part")
+  use usb = part("usb.part")
+  joint right_seat = fixed(bottom.base, right.base, same_way: true)
+  joint left_seat = fixed(bottom.turned, left.base, same_way: true)
+  joint top_seat = fixed(right.top, top.base)
+  joint pc_slot = fixed(bottom.base, pc_unit.base, same_way: true, offset_a: place(origin: [0, 0, (pc_at - 1) * 44.45], z: [0, 0, 1]))
+  joint switch_slot = fixed(bottom.base, switch_unit.base, same_way: true, offset_a: place(origin: [0, 0, (switch_at - 1) * 44.45], z: [0, 0, 1]))
+  joint blank_slot = fixed(bottom.base, blank.base, same_way: true, offset_a: place(origin: [0, 0, (blank_at - 1) * 44.45], z: [0, 0, 1]))
+  joint pc_seat = fixed(pc_unit.seat, mini_pc.base, same_way: true)
+  joint switch_seat = fixed(switch_unit.seat, switch.base, same_way: true)
+  joint pc_network_lies = fixed(bottom.base, pc_network.base, same_way: true)
+  joint pi_network_lies = fixed(bottom.base, pi_network.base, same_way: true)
+  joint pc_power_lies = fixed(bottom.base, pc_power.base, same_way: true)
+  joint switch_power_lies = fixed(bottom.base, switch_power.base, same_way: true)
+  joint hdmi_lies = fixed(bottom.base, hdmi.base, same_way: true)
+  joint usb_lies = fixed(bottom.base, usb.base, same_way: true)
+}

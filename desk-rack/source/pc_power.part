@@ -1,0 +1,20 @@
+partdown 2
+part "Power cable, mini PC" {
+  material "ABS"
+  color "#1f2124"
+  bought
+  mass 20 g
+  use side = part("side.part")
+  use sw = part("switch_unit.part")
+  use pc = part("pc_unit.part")
+  let sz = 2 * side.u + sw.dev_low
+  let sf = sw.dev_front
+  let sb = sw.dev_back
+  let pz = pc.dev_low
+  let pb = pc.dev_back
+  let desk = -8
+  sketch a_view on xz(-(pb) - 0.4) { shape = rect(10, 10, center: [46.6, pz + 16], corner: 2) }
+  a = extrude(a_view, 28, down: true)
+  run = tube(along: [[46.6, pb + 26, pz + 16], [46.6, 114, pz + 16], [43.3, 136, desk + 2.7], [40, 250, desk + 2.7]], d: 5, bend: 12)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

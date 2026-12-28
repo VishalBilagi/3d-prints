@@ -1,0 +1,76 @@
+partdown 2
+part "Switch unit" {
+  use side = part("side.part")
+  material "PETG"
+  color "#8f9398"
+  made by print(walls: 4, infill: 100)
+  or made by print, material "PLA", warning "PLA can soften in the warm air around a busy mini PC"
+
+  param switch_wide: length = 158 in 120..164 "Switch, side to side"
+  param switch_deep: length = 101 in 80..150 "Switch, front to back"
+  param switch_tall: length = 25 in 20..30 "Switch, height"
+  // rough: some of these switches have stick-on feet, about 2 mm thick
+  param switch_feet: length = 2 in 0..4 "Room for feet under the switch"
+  param gap: length = 0.8 in 0.4..2 "Gap on each side of the switch"
+  let units = 1
+  let dev_wide = switch_wide
+  let dev_deep = switch_deep
+  let dev_tall = switch_tall
+  let floor_top = 6
+  let dev_low = floor_top + switch_feet
+  let lip = 1.5
+
+  // A standard front plate, printed face down. It fits any 10-inch rack
+  let tall = units * side.u
+  let skin = 5
+  let face = -side.deep / 2 - skin
+  let slot_z = [6.35, tall - 6.35]
+  sketch plate_view on xz(-face) {
+    outline = rect(254, tall - 0.8, center: [0, tall / 2], corner: 1.5)
+    screw_slots = repeat(slot(from: [-1.5, 0], to: [1.5, 0], width: 6.8), at: [[-side.hole_x, 6.35], [side.hole_x, 6.35], [-side.hole_x, tall - 6.35], [side.hole_x, tall - 6.35]])
+    plate = outline - screw_slots - rect(dev_wide - 3, dev_tall - 3, center: [0, dev_low + dev_tall / 2]) - rect(20, 25, center: [-97, tall / 2], corner: 2) - rect(20, 25, center: [97, tall / 2], corner: 2)
+  }
+  plate = extrude(plate_view, skin, down: true)
+
+  // The device sits in a snug pocket behind a thin lip, so it ends up level with the plate
+  // why: the pocket is taller than the device, so the device can be lifted over the stops at the back
+  let stop = 6
+  let dev_front = face + lip
+  let dev_back = dev_front + dev_deep
+  let half = dev_wide / 2 + gap
+  sketch pocket_view on xz(-dev_front) { pocket = rect(2 * half, dev_low + dev_tall + stop + 0.6 - floor_top, center: [0, (dev_low + dev_tall + stop + 0.6 + floor_top) / 2]) }
+  pocket = cut(pocket_view, depth: 10)
+
+  // Tray: a floor with two side walls. Everything runs front to back, so it prints without supports
+  let thick = 5
+  sketch floor_plan on xy(floor_top - 3) {
+    floor = rect(2 * half + 2 * thick, dev_back - face - 2, center: [0, (face + 2 + dev_back) / 2])
+
+  }
+  floor = extrude(floor_plan, 3)
+  let web = 0.55 * dev_deep
+  let wall_top = floor_top + 14
+  sketch wall_view on yz(half) { wall = polygon([[face + 2, 1.5], [face + 4, 1.5], [face + 24, floor_top - 3], [dev_back + 5, floor_top - 3], [dev_back + 5, wall_top], [face + web + 10, tall - 1], [face + 2, tall - 1]]) - slot(from: [face + 28, 14], to: [face + 82, 14], width: 7) - slot(from: [face + 28, 27], to: [face + 56, 27], width: 7) }
+  wall = extrude(wall_view, thick)
+
+  // why: the tray hangs off the plate, so a rib frame and diagonal webs lead its weight straight to the screws
+  sketch rib_view on xz(-face - 2) { ribs = rect(219, tall - 2.5, center: [0, (tall + 0.5) / 2]) - rect(213, tall - 9, center: [0, (tall + 1) / 2]) }
+  ribs = extrude(rib_view, 15, down: true)
+  sketch low_web_plan on xy(1.5) { low_web = polygon([[half + 0.5, face + 2], [109.5, face + 2], [109.5, face + 17], [half + thick, face + web], [half + 0.5, face + web]]) }
+  low_web = extrude(low_web_plan, 3.5)
+  sketch high_web_plan on xy(tall - 4) { high_web = polygon([[half + 0.5, face + 2], [109.5, face + 2], [109.5, face + 17], [half + thick, face + web], [half + 0.5, face + web]]) }
+  high_web = extrude(high_web_plan, 3)
+
+  // Two low stops behind the back corners. Lift the device over them, slide it forward and set it down
+  let reach = 10
+  let hook_y = dev_back + 0.4
+  sketch hook_plan on xy(floor_top - 3) { hook = polygon([[half + thick, dev_back - 0.5], [half, hook_y], [half - reach, hook_y + reach * 0.577], [half - reach, hook_y + reach * 0.577 + 3], [half + thick, hook_y + reach * 0.577 + 3]]) }
+  hook = extrude(hook_plan, stop + 3)
+  other_side = mirror(wall + hook + low_web + high_web, across: yz)
+
+  front_edge = chamfer(edges(plate.start, plate.sides), 0.6)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame seat = place(origin: [0, (dev_front + dev_back) / 2, dev_low], z: [0, 0, 1])
+  frame print_bed = place(plate.start, at: [0, 0])
+}
