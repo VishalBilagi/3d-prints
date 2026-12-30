@@ -35,6 +35,7 @@ Both lines are optional. The site takes the title, description and notes from th
 | [F1 car display stand](f1-car-stand/) | 216 x 176 mm | No swap |
 | [F1 car display stand, version 2](f1-car-stand-v2/) | 209 x 142 mm | No swap |
 | [Desk rack](desk-rack/) | 254 x 209 mm | No swap, all gray |
+| [Coffee table tray](coffee-table-tray/) | 290 x 200 mm | No swap |
 
 ## Swapping filament by hand
 

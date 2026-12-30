@@ -1,0 +1,91 @@
+partdown 3
+part "Two-tier tray" {
+  material "PLA"
+  color "#8b9096"
+  made by print(walls: 4, infill: 15)
+  or made by print(walls: 4, infill: 15), material "PETG"
+
+  param wide = 290 mm in 230..300 mm "Width"
+  param deep = 200 mm in 150..230 mm "Depth"
+  param high = 102 mm in 88..115 mm "Height"
+  param open = 76 mm in 60..100 mm "Open strip in front of the upper tray"
+  param reach_in = 78 mm in 50..120 mm "Open space left of the upper tray"
+  param roll = 58 mm in 45..70 mm "Radius of the big bend"
+  let base_tall = 16 mm
+  let deck_tall = 19 mm
+  let upper_floor_thick = 12 mm
+  let side = 10 mm
+  let rim = 3.6 mm
+  let floor = 3.4 mm
+  let rc = 30 mm
+
+  let l = -wide / 2
+  let r = wide / 2
+  let f = -deep / 2
+  let b = deep / 2
+  let dl = l + reach_in
+  let df = f + open
+  let under = high - deck_tall
+  let ri = roll - side
+  let q = sqrt(0.5)
+  // Built a little too deep, with full round corners, then cut flat at the back as the last step.
+  let e = rc * (1 - q)
+  let bb = b + e
+
+  // One band that starts as the lower tray, turns up on the right and folds back as the upper tray.
+  sketch band_plan on xz(-bb) {
+    band = path([l, 0], line([r, 0]), line([r, high - roll]), arc([r - roll, high], radius: roll, way: ccw), line([dl, high]), line([dl, under]), line([r - side - ri, under]), arc([r - side, under - ri], radius: ri, way: cw), line([r - side, base_tall + 6 mm]), line([r - side - 24 mm, base_tall + 6 mm]), line([r - side - 24 mm, base_tall]), line([l, base_tall]))
+  }
+  band = extrude(band_plan, deep + e)
+
+  // The back wall stops partway, in a curve that runs out into the lower rim.
+  let back_from = l + 0.45 * wide
+  sketch web_plan on xz(-bb) {
+    web = path([r - side / 2, base_tall / 2], line([r - side / 2, high - roll]), arc([r - roll, high - side / 2], radius: roll - side / 2, way: ccw), line([back_from - 14 mm, high - side / 2]), line([back_from - 14 mm, under]), arc([back_from, under - 14 mm], radius: 14 mm, way: cw), line([back_from, base_tall + 40 mm]), arc([back_from - 40 mm, base_tall], radius: 40 mm, way: cw), line([back_from - 40 mm, base_tall / 2]))
+  }
+  web = extrude(web_plan, 4 mm + e)
+
+  // The side sweeps down and forward, from the front of the upper tray to the front corner.
+  let swoop = 60 mm
+  sketch sweep_plan on yz {
+    sky = path([f - 20 mm, base_tall], line([df - swoop, base_tall]), arc([df, base_tall + swoop], radius: swoop, way: ccw), line([df, high + 20 mm]), line([f - 20 mm, high + 20 mm]))
+  }
+  sweep = cut(sweep_plan)
+
+  // Round corners, seen from above. The upper tray has its own at its free end.
+  sketch outline_plan on xy {
+    outline = path([l, bb - rc], line([l, f + rc]), arc([l + rc, f], radius: rc, way: ccw), line([r - rc, f]), arc([r, f + rc], radius: rc, way: ccw), line([r, bb - 20 mm]), arc([r - 20 mm, bb], radius: 20 mm, way: ccw), line([l + rc, bb]), arc([l, bb - rc], radius: rc, way: ccw))
+  }
+  corners = cut(outline_plan, outside: true)
+  sketch deck_ends on xy(high + 1 mm) {
+    keep_in = path([dl, bb - rc], line([dl, df + rc]), arc([dl + rc, df], radius: rc, way: ccw), line([dl + rc + 40 mm, df]), line([dl + rc + 40 mm, bb]), line([dl + rc, bb]), arc([dl, bb - rc], radius: rc, way: ccw))
+    off = path([dl - 10 mm, bb + 10 mm], line([dl - 10 mm, df - 10 mm]), line([dl + rc, df - 10 mm]), line([dl + rc, bb + 10 mm])) - keep_in
+  }
+  deck_corners = cut(deck_ends, depth: deck_tall + 1.5 mm)
+
+  // Both hollows ramp up at the front. That ramp prints without supports, and a remote slides out over it.
+  let cy = bb - rc
+  let inner = rc - rim
+  let back = b - 4 mm
+  let bx = l + rc - sqrt(inner * inner - (back - cy) * (back - cy))
+  let low_front = f + rim
+  let hollow = formula(x, xb, x1, y0, c, w, is: path([x, cy], line([x, y0 + inner]), arc([x + inner, y0], radius: inner, way: ccw), line([x1 - c, y0]), arc([x1, y0 + c], radius: c, way: ccw), line([x1, back - w]), arc([x1 - w, back], radius: w, way: ccw), line([xb, back]), arc([x, cy], radius: inner, way: ccw)))
+  sketch lower_floor on xy(floor) { area = hollow(l + rim, bx, r - side, low_front + base_tall - floor, 22 mm, 8 mm) }
+  // One slope all the way, past the rim, so the inside corner runs up into the side without a crease.
+  sketch lower_rim on xy(base_tall + 7 mm) { area = hollow(l + rim, bx, r - side, low_front - 7 mm, 22 mm, 8 mm) }
+  lower = cut(loft: [lower_floor, lower_rim])
+  let deck_front = df + rim
+  sketch upper_floor on xy(under + upper_floor_thick) { area = hollow(dl + rim, bx + reach_in, r - roll, deck_front + deck_tall - upper_floor_thick, 5 mm, 5 mm) }
+  sketch upper_rim on xy(high) { area = hollow(dl + rim, bx + reach_in, r - roll, deck_front, 5 mm, 5 mm) }
+  upper = cut(loft: [upper_floor, upper_rim])
+
+  // Soft edges where hands touch.
+  let soft = 1.2 mm
+  foot = fillet(edges(near: [0, f, 0]), 2 mm)
+  lower_edge = fillet(edges(near: [l, 0, base_tall]), soft)
+  lower_inside = fillet(edges(near: [l + rim, 0, base_tall]), soft)
+  upper_inside = fillet(edges(near: [dl + rim, df + deep * 0.3, high]), soft)
+  web_edge = fillet(edges(near: [back_from, back, under - 30 mm]), soft)
+  flat_back = cut(below: xz(-b))
+  frame print_bed = place(origin: [0, b, 0], z: [0, 1, 0], x: [1, 0, 0])
+}
