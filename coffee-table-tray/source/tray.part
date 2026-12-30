@@ -2,8 +2,9 @@ partdown 3
 part "Two-tier tray" {
   material "PLA"
   color "#8b9096"
-  made by print(walls: 4, infill: 15)
-  or made by print(walls: 4, infill: 15), material "PETG"
+  made by print(walls: 2, infill: 5)
+  or made by print(walls: 2, infill: 5), material "PETG"
+  or made by print(walls: 4, infill: 15)
 
   param wide = 290 mm in 230..300 mm "Width"
   param deep = 200 mm in 150..230 mm "Depth"

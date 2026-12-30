@@ -34,11 +34,13 @@ The front rims slope on the inside, so you can slide a remote out over them. It 
 |---|---|
 | Material | PLA |
 | Layer height | 0.2 mm, first layer 0.2 mm |
-| Walls and infill | 4 walls, 15% |
-| Brim | 4 mm, outside only |
+| Walls and infill | 2 walls, 5% grid |
+| Brim | 5 mm, outside only |
 | Supports | None |
-| Filament | About 545 g, one color, no swap |
-| Time | Roughly 9 hours, estimated in PrusaSlicer and not Bambu Studio |
+| Filament | About 310 g, one color, no swap |
+| Time | Roughly 6 hours |
+
+In Bambu Studio, start from **0.20mm Standard** and change only two things: sparse infill density from 15% to 5%, and the brim. The standard 15% infill makes it about 75 g heavier. Weight and time are estimates from PrusaSlicer with Bambu's speeds, so Bambu Studio may show slightly different numbers.
 
 Leave the file as it opens. **Auto orient** and **Arrange** in Bambu Studio can turn it, and then it no longer fits. It stands 200 mm tall, so clean the plate well first. If the bed shakes, slow the outer walls down.
 
@@ -46,4 +48,6 @@ Black filament would suit it too. Keep hot mugs off it, because PLA goes soft at
 
 ## How it turned out
 
-Not printed yet. These are computer estimates. With a 10 kg hand leaning on the free front corner of the upper tray, it bent 3.9 mm and should take about 4.5 times that before it breaks. With 1 kg left on it for 10 years, it sagged 1.2 mm.
+Not printed yet. These are computer estimates for the light settings above, meant for small things like glasses, keys and a phone. With 100 g left near the free end of the upper tray for 10 years, it sagged 0.3 mm. A 2 kg push there bent it 1.4 mm, and it should take about 8 times that before it breaks.
+
+For heavier use, print it with 4 walls and 15% infill. That takes about 545 g and 9 hours, and a 10 kg push bent it 3.9 mm.
